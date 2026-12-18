@@ -1,0 +1,211 @@
+{
+    "summary": {
+        "prompts_analyzed": 5,
+        "layers_analyzed": 25,
+        "mean_next_token_kl_divergence": 0.0,
+        "next_token_agreement_percentage": 100.0
+    },
+    "layer_metrics": {
+        "embedding_output": {
+            "layer_index": 0,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0000000000000002,
+            "relative_activation_change": 0.0
+        },
+        "layer_1": {
+            "layer_index": 1,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_2": {
+            "layer_index": 2,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_3": {
+            "layer_index": 3,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_4": {
+            "layer_index": 4,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_5": {
+            "layer_index": 5,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_6": {
+            "layer_index": 6,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_7": {
+            "layer_index": 7,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_8": {
+            "layer_index": 8,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_9": {
+            "layer_index": 9,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_10": {
+            "layer_index": 10,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_11": {
+            "layer_index": 11,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_12": {
+            "layer_index": 12,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_13": {
+            "layer_index": 13,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0000000000000002,
+            "relative_activation_change": 0.0
+        },
+        "layer_14": {
+            "layer_index": 14,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0000000000000004,
+            "relative_activation_change": 0.0
+        },
+        "layer_15": {
+            "layer_index": 15,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_16": {
+            "layer_index": 16,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_17": {
+            "layer_index": 17,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_18": {
+            "layer_index": 18,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_19": {
+            "layer_index": 19,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_20": {
+            "layer_index": 20,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_21": {
+            "layer_index": 21,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_22": {
+            "layer_index": 22,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_23": {
+            "layer_index": 23,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        },
+        "layer_24": {
+            "layer_index": 24,
+            "cosine_similarity": 1.0,
+            "linear_cka": 1.0,
+            "relative_activation_change": 0.0
+        }
+    },
+    "prompt_metrics": [
+        {
+            "prompt_index": 0,
+            "prompt": "Explain how a computer processor executes instructions.",
+            "sequence_length": 9,
+            "next_token_kl_divergence": 0.0,
+            "next_token_top1_agreement": true
+        },
+        {
+            "prompt_index": 1,
+            "prompt": "What are the differences between supervised and unsupervised machine learning?",
+            "sequence_length": 13,
+            "next_token_kl_divergence": 0.0,
+            "next_token_top1_agreement": true
+        },
+        {
+            "prompt_index": 2,
+            "prompt": "Describe how a database index improves query performance.",
+            "sequence_length": 9,
+            "next_token_kl_divergence": 0.0,
+            "next_token_top1_agreement": true
+        },
+        {
+            "prompt_index": 3,
+            "prompt": "Explain the importance of cybersecurity in modern applications.",
+            "sequence_length": 10,
+            "next_token_kl_divergence": 0.0,
+            "next_token_top1_agreement": true
+        },
+        {
+            "prompt_index": 4,
+            "prompt": "Write a Python function that calculates the factorial of a positive integer.",
+            "sequence_length": 13,
+            "next_token_kl_divergence": 0.0,
+            "next_token_top1_agreement": true
+        }
+    ],
+    "metadata": {
+        "base_model": "models\\base",
+        "candidate_model": "models\\synthetic_candidate",
+        "max_sequence_length": 128,
+        "execution_device": "cpu",
+        "execution_dtype": "float32",
+        "metrics": [
+            "cosine_similarity",
+            "linear_cka",
+            "relative_activation_change",
+            "kl_divergence",
+            "next_token_agreement"
+        ]
+    }
+}

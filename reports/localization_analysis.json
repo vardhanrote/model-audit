@@ -1,0 +1,231 @@
+{
+    "experiment": "Controlled Layer Localization",
+    "base_model": "models\\base\\model.safetensors",
+    "candidate_model": "models\\stage6_controlled_candidate\\model.safetensors",
+    "ground_truth_modified_layers": [
+        3,
+        17
+    ],
+    "detected_modified_layers": [
+        3,
+        17
+    ],
+    "summary": {
+        "total_layers_analyzed": 24,
+        "modified_layers_detected": 2,
+        "missing_tensors": 0,
+        "additional_tensors": 0,
+        "shape_mismatches": 0
+    },
+    "metrics": {
+        "true_positives": 2,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0
+    },
+    "layer_analysis": [
+        {
+            "layer": 0,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 1,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 2,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 3,
+            "total_parameters": 14912384,
+            "changed_parameters": 64,
+            "changed_percentage": 0.0004291734976781714,
+            "relative_change": 0.03688186493092783,
+            "max_absolute_difference": 0.50177001953125
+        },
+        {
+            "layer": 4,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 5,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 6,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 7,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 8,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 9,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 10,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 11,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 12,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 13,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 14,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 15,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 16,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 17,
+            "total_parameters": 14912384,
+            "changed_parameters": 64,
+            "changed_percentage": 0.0004291734976781714,
+            "relative_change": 0.03322024010985269,
+            "max_absolute_difference": 0.50189208984375
+        },
+        {
+            "layer": 18,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 19,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 20,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 21,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 22,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        },
+        {
+            "layer": 23,
+            "total_parameters": 14912384,
+            "changed_parameters": 0,
+            "changed_percentage": 0.0,
+            "relative_change": 0.0,
+            "max_absolute_difference": 0.0
+        }
+    ],
+    "missing_tensors": [],
+    "additional_tensors": [],
+    "shape_mismatches": [],
+    "limitations": [
+        "This is a controlled synthetic weight perturbation experiment.",
+        "Ground truth layers are known in advance.",
+        "Exact weight differences do not establish malicious intent.",
+        "Results do not demonstrate detection of real trained backdoors."
+    ]
+}

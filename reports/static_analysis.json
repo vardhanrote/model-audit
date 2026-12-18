@@ -1,0 +1,3553 @@
+{
+    "project": "ModelAudit",
+    "analysis": "Static Weight Analysis",
+    "base_model": "models/base",
+    "candidate_model": "models/synthetic_candidate",
+    "tensor_analysis": {
+        "total_tensors_analyzed": 290,
+        "tensors": {
+            "model.embed_tokens.weight": {
+                "total_parameters": 136134656,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 182.16308238850212,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    151936,
+                    896
+                ]
+            },
+            "model.layers.0.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 2.8787489554344927,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.0.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.65259031996524,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.0.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 48.88846501864969,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.0.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.857639951207936,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.0.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 20.659719848062785,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.0.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 367.01231841293685,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.0.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 27.671539123659112,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.0.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 12.014078851211718,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.0.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 235.02319068406223,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.0.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 60.67996557500295,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.0.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 0.1699654460967396,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.0.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 3.9291319713076667,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.1.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 22.524286150284855,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.1.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 36.226933606254946,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.1.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 49.38263560576016,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.1.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 36.34085944098654,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.1.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 30.916361359150606,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.1.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 208.81691864627905,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.1.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 13.885487205580777,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.1.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 13.631085441647407,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.1.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 35.16276379775256,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.1.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 26.00667585673537,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.1.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 2.734045890441378,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.1.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 4.009226535563896,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.10.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 52.56716227861211,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.10.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 37.392073270730144,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.10.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 45.1195449913919,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.10.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.42638035345528,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.10.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 43.29245841532565,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.10.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 11.051878065483276,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.10.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 8.326828861830673,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.10.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 16.64856754698368,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.10.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 64.26886097738358,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.10.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.51851546177705,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.10.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 1.563574680178733,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.10.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.020794444517801,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.11.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 63.108131901265374,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.11.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.10934520292283,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.11.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 41.25976134090398,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.11.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.437096879508864,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.11.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 44.89977775765112,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.11.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 8.284174791345517,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.11.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.969289600011254,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.11.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 16.071495283752213,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.11.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 73.6640274317702,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.11.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 18.79168171881565,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.11.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 2.0052777221558293,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.11.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 5.874015408490485,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.12.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 56.09590356300272,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.12.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.75914634765558,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.12.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.53280959282788,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.12.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 40.708700938162345,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.12.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.84970092624555,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.12.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 11.972809065931392,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.12.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 8.05516196848072,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.12.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 16.362271658984476,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.12.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 61.108440767368705,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.12.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.576214747620117,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.12.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 0.7968516820077076,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.12.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.4949249694853135,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.13.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 59.013366227760635,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.13.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.41642123966251,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.13.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 41.06638101669348,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.13.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 41.43466613929206,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.13.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.53780363267656,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.13.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 11.545094153261594,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.13.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 8.234368821389673,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.13.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 15.91985514084048,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.13.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 57.973919140766846,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.13.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.99155118103041,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.13.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 1.1062391228996866,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.13.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.369331831208043,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.14.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 55.07695710208764,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.14.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.17172109355807,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.14.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.63477932065735,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.14.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 41.33176727361498,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.14.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 40.190604557180166,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.14.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 12.530242122069627,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.14.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.528372052293575,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.14.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 16.75442952018599,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.14.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 62.29413871709212,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.14.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.192490174476923,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.14.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 1.468678671224486,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.14.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.1213660490163795,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.15.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 53.309991518151264,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.15.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 40.31061902533034,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.15.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.465962298933746,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.15.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.45429634350254,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.15.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 41.54254763685246,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.15.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 11.162320622124755,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.15.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 8.311918915790379,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.15.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 16.487155054947113,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.15.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 65.81685464605138,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.15.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 18.916683289821787,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.15.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 1.3984528714206284,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.15.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.9183169633543,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.16.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 56.35087458313473,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.16.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.7029324576978,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.16.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 45.127190711106685,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.16.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 40.739860962811456,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.16.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 43.13049179713064,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.16.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 13.239624878815427,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.16.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.6663931762788184,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.16.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 17.75622931739563,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.16.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 54.5572448220503,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.16.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 22.616910379033424,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.16.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 0.826878442098223,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.16.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.319470253169552,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.17.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 47.31406495745057,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.17.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.10350686419741,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.17.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 47.043652784276766,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.17.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.63503526168743,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.17.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 51.12593883594403,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.17.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 10.03020894621896,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.17.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.437197147664141,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.17.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 17.380045544235383,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.17.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 58.996185481735125,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.17.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.870898599471644,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.17.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 4.68958715731038,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.17.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.132104836346739,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.18.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 47.652262506479055,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.18.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.71705063046226,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.18.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 44.86221840528783,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.18.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 41.2248191797103,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.18.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 51.1071957876109,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.18.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 9.81717091249337,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.18.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.780318492551818,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.18.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 17.87414481748283,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.18.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 69.22431458510682,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.18.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.15721399272252,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.18.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 2.055146625303958,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.18.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 8.474528015938844,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.19.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 45.53933051948778,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.19.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 40.74669179864838,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.19.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 44.73918919433025,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.19.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.35612996921473,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.19.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 54.59936843898056,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.19.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 11.052055130225817,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.19.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.457147967181846,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.19.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 16.573161882652197,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.19.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 69.14141867364503,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.19.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.7212452050754,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.19.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 1.7830987413508128,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.19.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.845093503190893,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.2.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 29.4810762647338,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.2.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 36.17471727067539,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.2.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 50.36179190427279,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.2.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 36.850779592749085,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.2.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 34.580094727394425,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.2.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 134.81632556757575,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.2.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 12.643926705525868,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.2.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 13.830076083090484,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.2.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 30.333293666522273,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.2.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 23.301517425608225,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.2.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 2.047072968221015,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.2.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 3.879506851925715,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.20.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 51.79076340006098,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.20.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 41.48820609249016,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.20.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 44.05500872068972,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.20.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 43.42930597042488,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.20.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 56.91512591769906,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.20.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 11.95128657209908,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.20.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.102157617421145,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.20.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.31097305250623,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.20.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 44.751128931772435,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.20.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.588734386223376,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.20.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.8905157563377,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.20.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 8.490602715380685,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.21.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 64.68681989349135,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.21.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.12323454675298,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.21.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 43.81970149841878,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.21.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 44.287233282787284,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.21.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 63.474540447365655,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.21.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 10.308413819466166,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.21.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.43544830864531,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.21.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 20.091328846545906,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.21.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 48.760032269633896,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.21.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.330036405664305,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.21.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 11.479414655841115,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.21.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 10.33868327794189,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.22.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 64.97841168407668,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.22.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.56104562963326,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.22.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.48234226137559,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.22.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 44.356120851989196,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.22.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 60.05310556733327,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.22.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 14.815953328486104,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.22.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.221634855398711,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.22.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.747422566350792,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.22.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 33.52099715878308,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.22.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.24874405559034,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.22.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 1.7205800900223156,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.22.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 9.526472078400746,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.23.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 76.52175965351275,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.23.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 37.97131301970138,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.23.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 43.524763420951516,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.23.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 43.332038814724626,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.23.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 71.6959735415494,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.23.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 18.12553972725758,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.23.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.344062202771891,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.23.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 18.64016711412075,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.23.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 43.769055863052905,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.23.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 19.98522099159846,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.23.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 16.74473271946644,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.23.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 8.78085387606942,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.3.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 31.89225761966922,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.3.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 37.006470980056164,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.3.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 47.913217611339675,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.3.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 37.142102672476156,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.3.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.936889357232474,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.3.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 33.664128394565665,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.3.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 10.165801832913429,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.3.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 14.810269896168595,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.3.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 46.65146437419831,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.3.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 20.877690415044576,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.3.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 3.01635271909441,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.3.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 5.557828580878593,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.4.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 34.324058034826,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.4.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 37.50727088419467,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.4.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 47.77229482945748,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.4.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.18495411093071,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.4.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 37.800133718070484,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.4.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 26.350766681189388,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.4.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 9.201485584544503,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.4.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 16.247212010971147,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.4.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 59.11679760228208,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.4.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 20.956818080279863,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.4.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 4.983225547954288,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.4.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.252029737559718,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.5.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.02036246020559,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.5.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 35.5038245444477,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.5.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 51.53645834615774,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.5.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 36.54038491307997,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.5.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 44.17876446178905,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.5.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 10.420050389463524,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.5.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 8.7187309877482,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.5.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 16.449674919834063,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.5.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 57.45202394928091,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.5.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 20.114323371547012,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.5.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 4.073499867234151,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.5.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.4289023998908235,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.6.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 32.80779145471703,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.6.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.2165827925266,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.6.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 46.55382536825731,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.6.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.24497528853511,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.6.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 40.06902922987253,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.6.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 13.622438046265453,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.6.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 9.655622314529564,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.6.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 15.98115959483744,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.6.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 59.447553029146974,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.6.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 20.88916157701543,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.6.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 5.9819683297239905,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.6.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 5.562332088994204,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.7.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 35.890228976770544,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.7.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.67672688990855,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.7.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 44.9723628359755,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.7.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 40.04089368147779,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.7.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 40.71897587163134,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.7.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 9.10738430602735,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.7.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 9.488679297562896,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.7.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 16.326241945629963,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.7.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 80.16732718138692,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.7.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 20.804896339988677,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.7.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 1.9543695185769505,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.7.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.399521562319803,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.8.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 36.31788002184017,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.8.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.51667266341917,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.8.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 46.07861259193208,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.8.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 40.133036979160195,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.8.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.34363137152806,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.8.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 283.8687761853711,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.8.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 11.011297336597337,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.8.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 15.727797508718778,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.8.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 71.36501380552423,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.8.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 23.412513394048396,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.8.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.238738808642066,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.8.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 5.6573099133508045,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.9.input_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 54.219123883566034,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.9.mlp.down_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 38.25886312319457,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    4864
+                ]
+            },
+            "model.layers.9.mlp.gate_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 43.512463752929875,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.9.mlp.up_proj.weight": {
+                "total_parameters": 4358144,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 39.8526848427396,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    4864,
+                    896
+                ]
+            },
+            "model.layers.9.post_attention_layernorm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 42.63412441691,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.9.self_attn.k_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 7.4738339527039415,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.9.self_attn.k_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 8.322966058659414,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.layers.9.self_attn.o_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 15.412631249303981,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.9.self_attn.q_proj.bias": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 80.44503771475895,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            },
+            "model.layers.9.self_attn.q_proj.weight": {
+                "total_parameters": 802816,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 20.605694535264952,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896,
+                    896
+                ]
+            },
+            "model.layers.9.self_attn.v_proj.bias": {
+                "total_parameters": 128,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 1.377961072275094,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128
+                ]
+            },
+            "model.layers.9.self_attn.v_proj.weight": {
+                "total_parameters": 114688,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 6.169541227299148,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    128,
+                    896
+                ]
+            },
+            "model.norm.weight": {
+                "total_parameters": 896,
+                "changed_parameters": 0,
+                "changed_percentage": 0.0,
+                "base_frobenius_norm": 213.18937150008063,
+                "delta_frobenius_norm": 0.0,
+                "relative_change": 0.0,
+                "shape": [
+                    896
+                ]
+            }
+        }
+    },
+    "embedding_analysis": {
+        "model.embed_tokens.weight": {
+            "total_tokens": 151936,
+            "outlier_count": 0,
+            "outliers": []
+        }
+    },
+    "layer_analysis": {
+        "layers": {
+            "-1": {
+                "tensor_count": 2,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "0": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "1": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "10": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "11": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "12": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "13": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "14": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "15": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "16": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "17": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "18": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "19": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "2": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "20": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "21": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "22": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "23": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "3": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "4": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "5": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "6": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "7": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "8": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            },
+            "9": {
+                "tensor_count": 12,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0,
+                "median_relative_change": 0.0
+            }
+        },
+        "components": {
+            "embedding": {
+                "tensor_count": 1,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0
+            },
+            "normalization": {
+                "tensor_count": 25,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0
+            },
+            "mlp": {
+                "tensor_count": 72,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0
+            },
+            "attention": {
+                "tensor_count": 192,
+                "mean_relative_change": 0.0,
+                "max_relative_change": 0.0
+            }
+        }
+    }
+}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modelaudit"
+version = "0.1.0"
+description = "Research prototype for weight-level and behavioral auditing of fine-tuned language models"
+requires-python = ">=3.11"
+dependencies = [
+  "huggingface_hub>=0.27,<1.0",
+  "safetensors>=0.5,<1.0",
+  "numpy>=1.26,<3.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "PyYAML>=6.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
