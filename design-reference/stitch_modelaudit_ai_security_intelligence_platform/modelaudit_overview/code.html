@@ -1,0 +1,1128 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ModelAudit — AI Model Security Intelligence Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warm-parchment': '#EAE5D8',
+        'soft-chalk': '#F5F2E9',
+        'graphite': '#252923',
+        'deep-forest': '#354239',
+        'acid-olive': '#C4D15A',
+        'burnt-sienna': '#B96943',
+        'muted-stone': '#A9A69A',
+        'primary': '#354239',
+        'on-primary': '#F5F2E9',
+        'primary-container': '#D7E6DA',
+        'on-primary-container': '#121E17',
+        'secondary': '#924B27',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FFEDE7',
+        'on-secondary-container': '#571E00',
+        'tertiary': '#444B00',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#ECFA7D',
+        'on-tertiary-container': '#1A1E00',
+        'surface': '#EAE5D8',
+        'on-surface': '#252923',
+        'surface-container-lowest': '#F5F2E9',
+        'surface-container-low': '#EFECE1',
+        'surface-container': '#E4DFD1',
+        'surface-container-high': '#DBD5C5',
+        'on-surface-variant': '#434844',
+        'surface-dark': '#252923',
+        'on-surface-dark': '#F5F2E9',
+        'surface-dark-elevated': '#354239',
+        'on-surface-dark-elevated': '#F5F2E9',
+        'on-surface-dark-muted': '#BCCABE',
+        'outline': '#737873',
+        'outline-variant': '#C3C8C2',
+        'outline-dark': '#444B45',
+        'error': '#94342D',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'risk-low': '#50634F',
+        'on-risk-low': '#FFFFFF',
+        'risk-low-container': '#DCE9D9',
+        'on-risk-low-container': '#192618',
+        'risk-moderate': '#805600',
+        'on-risk-moderate': '#FFFFFF',
+        'risk-moderate-container': '#F5E4C3',
+        'on-risk-moderate-container': '#291800',
+        'risk-high': '#9D431A',
+        'on-risk-high': '#FFFFFF',
+        'risk-high-container': '#F7DDD2',
+        'on-risk-high-container': '#370E00',
+        'risk-critical': '#94342D',
+        'on-risk-critical': '#FFFFFF',
+        'risk-critical-container': '#F5D6D3',
+        'on-risk-critical-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '500' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.01em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.04em', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'layer-pulse': '1800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'layer-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'layer-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,wght@0,500;0,600;1,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Neural pathway flow animation */
+    @keyframes signalFlow {
+      0% { stroke-dashoffset: 48; opacity: 0.35; }
+      50% { opacity: 0.9; }
+      100% { stroke-dashoffset: 0; opacity: 0.35; }
+    }
+    @keyframes nodeScan {
+      0%, 100% { opacity: 0.72; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    .neural-edge {
+      stroke-dasharray: 6 6;
+      animation: signalFlow 3.2s linear infinite;
+    }
+    .neural-node-active {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nodeScan 2.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .neural-edge, .neural-node-active {
+        animation: none !important;
+      }
+    }
+
+    /* Expandable rail transition */
+    .nav-rail {
+      transition: width 200ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    .nav-label {
+      transition: opacity 150ms ease-out;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- =====================================================================
+       NAVIGATION RAIL (Distinctive Graphite Architectural Rail)
+       ===================================================================== -->
+  <aside id="app-nav-rail" aria-label="Primary navigation" class="nav-rail bg-surface-dark text-on-surface-dark border-b lg:border-b-0 lg:border-r border-outline-dark w-full lg:w-[76px] lg:min-h-[1024px] flex lg:flex-col justify-between shrink-0 z-30" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+    <!-- Top Brand + Toggle -->
+    <div class="flex lg:flex-col items-center lg:items-stretch gap-gutter-md p-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <a href="#overview" class="flex items-center gap-gutter-sm group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-olive rounded p-gutter-xs">
+          <!-- Custom Geometric ModelAudit Emblem -->
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0">
+            <rect x="2" y="2" width="28" height="28" rx="4" stroke="#C4D15A" stroke-width="1.5"></rect>
+            <path d="M9 22V10L16 17L23 10V22" stroke="#F5F2E9" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"></path>
+            <circle cx="16" cy="17" r="2.25" fill="#C4D15A"></circle>
+          </svg>
+          <span class="nav-label hidden font-headline text-headline-sm text-on-surface-dark tracking-tight whitespace-nowrap" data-rail-text>ModelAudit</span>
+        </a>
+        <button id="rail-toggle-btn" type="button" aria-label="Expand navigation rail" aria-expanded="false" class="hidden lg:inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-dark-muted hover:text-acid-olive hover:bg-surface-dark-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-olive transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">dock_to_right</span>
+        </button>
+      </div>
+
+      <!-- Primary 8-Screen Navigation Items -->
+      <nav class="hidden lg:flex flex-col gap-gutter-xs mt-gutter-md" aria-label="Platform screens">
+        <a href="#overview" aria-current="page" title="Overview" class="relative flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded bg-surface-dark-elevated text-acid-olive border border-outline-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-olive">
+          <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-acid-olive rounded-full" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">hub</span>
+          <span class="nav-label hidden font-label text-label-md whitespace-nowrap" data-rail-text data-design-text-token="label-md">Overview</span>
+        </a>
+
+        <a href="#new-audit" title="New Audit" class="flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded text-on-surface-dark-muted hover:text-on-surface-dark hover:bg-surface-dark-elevated/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-olive transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">add_circle</span>
+          <span class="nav-label hidden font-label text-label-md whitespace-nowrap" data-rail-text data-design-text-token="label-md">New Audit</span>
+        </a>
+
+        <a href="#model-intelligence" title="Model Intelligence" class="flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded text-on-surface-dark-muted hover:text-on-surface-dark hover:bg-surface-dark-elevated/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-olive transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">memory</span>
+          <span class="nav-label hidden font-label text-label-md whitespace-nowrap" data-rail-text data-design-text-token="label-md">Model Intelligence</span>
+        </a>
+
+        <a href="#behaviour-analysis" title="Behaviour Analysis" class="flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded text-on-surface-dark-muted hover:text-on-surface-dark hover:bg-surface-dark-elevated/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-olive transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">compare</span>
+          <span class="nav-label hidden font-label text-label-md whitespace-nowrap" data-rail-text data-design-text-token="label-md">Behaviour Analysis</span>
+        </a>
+
+        <a href="#threat-analysis" title="Threat Analysis" class="flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded text-on-surface-dark-muted hover:text-on-surface-dark hover:bg-surface-dark-elevated/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-olive transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">gpp_maybe</span>
+          <span class="nav-label hidden font-label text-label-md whitespace-nowrap" data-rail-text data-design-text-token="label-md">Threat Analysis</span>
+        </a>
+
+        <a href="#layer-investigation" title="Layer Investigation" class="flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded text-on-surface-dark-muted hover:text-on-surface-dark hover:bg-surface-dark-elevated/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-olive transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">layers</span>
+          <span class="nav-label hidden font-label text-label-md whitespace-nowrap" data-rail-text data-design-text-token="label-md">Layer Investigation</span>
+        </a>
+
+        <a href="#mitigation-lab" title="Mitigation Lab" class="flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded text-on-surface-dark-muted hover:text-on-surface-dark hover:bg-surface-dark-elevated/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-olive transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">healing</span>
+          <span class="nav-label hidden font-label text-label-md whitespace-nowrap" data-rail-text data-design-text-token="label-md">Mitigation Lab</span>
+        </a>
+
+        <a href="#audit-reports" title="Audit Reports" class="flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded text-on-surface-dark-muted hover:text-on-surface-dark hover:bg-surface-dark-elevated/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acid-olive transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-sm shrink-0" aria-hidden="true">article</span>
+          <span class="nav-label hidden font-label text-label-md whitespace-nowrap" data-rail-text data-design-text-token="label-md">Audit Reports</span>
+        </a>
+      </nav>
+
+      <!-- Mobile/Tablet Compact Nav Select -->
+      <div class="flex lg:hidden items-center gap-gutter-sm ml-auto">
+        <span class="font-mono text-mono-sm text-acid-olive" data-design-text-token="mono-sm">OVERVIEW</span>
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" class="inline-flex items-center justify-center w-9 h-9 rounded border border-outline-dark text-on-surface-dark hover:border-acid-olive">
+          <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Status Footer in Rail -->
+    <div class="hidden lg:flex flex-col gap-gutter-sm p-gutter-md border-t border-outline-dark">
+      <div class="flex items-center gap-gutter-sm px-gutter-xs" title="Engine v2.4.1 Online">
+        <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Inspection engine online" class="inline-block w-2 h-2 rounded-full bg-acid-olive shrink-0"></span>
+        <span class="nav-label hidden font-mono text-mono-sm text-on-surface-dark-muted whitespace-nowrap" data-rail-text data-design-text-token="mono-sm">ENGINE v2.4.1</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Drawer Menu -->
+  <div id="mobile-nav-drawer" hidden class="lg:hidden bg-surface-dark text-on-surface-dark border-b border-outline-dark px-gutter-md py-gutter-md">
+    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm" aria-label="Mobile platform screens">
+      <a href="#overview" class="px-gutter-sm py-gutter-xs rounded bg-surface-dark-elevated text-acid-olive font-label text-label-md">Overview</a>
+      <a href="#new-audit" class="px-gutter-sm py-gutter-xs rounded text-on-surface-dark-muted hover:text-on-surface-dark font-label text-label-md">New Audit</a>
+      <a href="#model-intelligence" class="px-gutter-sm py-gutter-xs rounded text-on-surface-dark-muted hover:text-on-surface-dark font-label text-label-md">Model Intelligence</a>
+      <a href="#behaviour-analysis" class="px-gutter-sm py-gutter-xs rounded text-on-surface-dark-muted hover:text-on-surface-dark font-label text-label-md">Behaviour Analysis</a>
+      <a href="#threat-analysis" class="px-gutter-sm py-gutter-xs rounded text-on-surface-dark-muted hover:text-on-surface-dark font-label text-label-md">Threat Analysis</a>
+      <a href="#layer-investigation" class="px-gutter-sm py-gutter-xs rounded text-on-surface-dark-muted hover:text-on-surface-dark font-label text-label-md">Layer Investigation</a>
+      <a href="#mitigation-lab" class="px-gutter-sm py-gutter-xs rounded text-on-surface-dark-muted hover:text-on-surface-dark font-label text-label-md">Mitigation Lab</a>
+      <a href="#audit-reports" class="px-gutter-sm py-gutter-xs rounded text-on-surface-dark-muted hover:text-on-surface-dark font-label text-label-md">Audit Reports</a>
+    </nav>
+  </div>
+
+  <!-- =====================================================================
+       MAIN WORKSPACE
+       ===================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Contextual Utility Header -->
+    <header class="bg-surface border-b border-outline-variant px-gutter-lg xl:px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">MODELAUDIT</span>
+        <span class="text-outline-variant" aria-hidden="true">/</span>
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Overview</span>
+        <span class="hidden sm:inline-flex items-center gap-gutter-xs ml-gutter-sm px-gutter-sm py-gutter-xs rounded bg-surface-container-low border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">
+          <span>ACTIVE PAIR:</span>
+          <span class="text-on-surface font-medium">Llama-3.1-8B-Base ↔ Inst-v4</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-gutter-md flex-1 sm:flex-initial justify-end">
+        <div class="relative w-full sm:w-72">
+          <span class="material-symbols-outlined text-title-md text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input id="global-search" type="search" placeholder="Filter checkpoints, hashes, IDs..." aria-label="Filter checkpoints, hashes, or assessment IDs" class="w-full pl-9 pr-gutter-md py-gutter-xs bg-surface-container-lowest border border-outline-variant rounded font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- =================================================================
+           BAND 1: IMMERSIVE EDITORIAL HERO + NEURAL INSPECTION CHAMBER
+           ================================================================= -->
+      <section class="border-b border-outline-variant bg-surface">
+        <div class="max-w-[1440px] mx-auto grid grid-cols-1 xl:grid-cols-12">
+
+          <!-- Left Editorial Column (Warm Parchment) -->
+          <div class="xl:col-span-6 p-gutter-lg xl:p-section flex flex-col justify-between gap-gutter-xl border-b xl:border-b-0 xl:border-r border-outline-variant">
+            <div class="flex flex-col gap-gutter-lg">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-2 h-2 rounded-full bg-secondary" aria-hidden="true"></span>
+                <span class="font-mono text-mono-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">
+                  AI Security Research Intelligence · Dossier 12-B
+                </span>
+              </div>
+
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile xl:text-display-lg text-on-surface text-balance">
+                Trust the model. Verify the weights.
+              </h1>
+
+              <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+                An intelligence platform for inspecting model integrity, detecting suspicious modifications and investigating behavioural anomalies in open-weight AI systems.
+              </p>
+
+              <!-- Primary & Secondary Actions -->
+              <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
+                <!-- COMPONENT: button-with-icon -->
+                <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded border border-primary hover:bg-graphite hover:border-graphite focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">shield_lock</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Start New Audit</span>
+                </button>
+
+                <!-- COMPONENT: button-secondary -->
+                <a href="#recent-assessments" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-surface-container-lowest text-on-surface rounded border border-outline-variant hover:border-primary hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface transition-colors duration-state-change ease-state-change">
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">View Previous Assessments</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Ruled Editorial Telemetry Strip (Not repetitive rounded cards) -->
+            <div class="grid grid-cols-3 gap-gutter-md pt-gutter-lg border-t border-outline-variant">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Transformer Depth</span>
+                <span class="font-mono text-headline-sm text-on-surface tabular-nums" data-counter="24">24 Blocks</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">3 flagged anomalous</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs border-l border-outline-variant pl-gutter-md">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Tensors Fingerprinted</span>
+                <span class="font-mono text-headline-sm text-on-surface tabular-nums" data-counter="1482">1,482</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">BF16 · Safetensors</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs border-l border-outline-variant pl-gutter-md">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Peak Weight Delta</span>
+                <span class="font-mono text-headline-sm text-secondary tabular-nums">0.0418 L2</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Layer 18 · mlp.down</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Inspection Chamber (Dark Graphite Neural Network Visualization) -->
+          <div class="xl:col-span-6 bg-surface-dark text-on-surface-dark p-gutter-lg xl:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-outline-dark pb-gutter-md">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface-dark" data-design-text-token="title-md">
+                  Transformer Integrity Probe
+                </h2>
+                <p class="font-mono text-mono-sm text-on-surface-dark-muted mt-gutter-xs" data-design-text-token="mono-sm">
+                  Embedding → 24 Blocks (Attn + MLP) → LM Head
+                </p>
+              </div>
+              <div class="flex items-center gap-gutter-xs bg-surface-dark-elevated p-gutter-xs rounded border border-outline-dark" role="group" aria-label="Architecture filter">
+                <button type="button" data-viz-mode="all" class="viz-mode-btn px-gutter-sm py-gutter-xs rounded-sm bg-acid-olive text-graphite font-label text-label-sm">All 24</button>
+                <button type="button" data-viz-mode="anomalies" class="viz-mode-btn px-gutter-sm py-gutter-xs rounded-sm text-on-surface-dark-muted hover:text-on-surface-dark font-label text-label-sm">Anomalies (3)</button>
+              </div>
+            </div>
+
+            <!-- Interactive SVG Neural Architecture Map -->
+            <div class="relative bg-graphite border border-outline-dark rounded-md p-gutter-md overflow-hidden">
+              <svg id="transformer-svg" viewBox="0 0 620 270" class="w-full h-auto block" role="img" aria-label="Interactive 24-layer transformer architecture inspection diagram">
+                <!-- Subtle coordinate grid lines -->
+                <line x1="0" y1="54" x2="620" y2="54" stroke="#354239" stroke-width="0.75" stroke-dasharray="2 4"></line>
+                <line x1="0" y1="135" x2="620" y2="135" stroke="#354239" stroke-width="0.75" stroke-dasharray="2 4"></line>
+                <line x1="0" y1="216" x2="620" y2="216" stroke="#354239" stroke-width="0.75" stroke-dasharray="2 4"></line>
+
+                <!-- Embedding Layer Column -->
+                <g>
+                  <text x="28" y="24" fill="#BCCABE" font-family="Red Hat Mono, monospace" font-size="10" text-anchor="middle">EMBED</text>
+                  <rect x="14" y="42" width="28" height="184" rx="3" fill="#354239" stroke="#C4D15A" stroke-width="1.2"></rect>
+                  <circle cx="28" cy="70" r="3.5" fill="#C4D15A"></circle>
+                  <circle cx="28" cy="102" r="3.5" fill="#C4D15A"></circle>
+                  <circle cx="28" cy="134" r="3.5" fill="#F5F2E9"></circle>
+                  <circle cx="28" cy="166" r="3.5" fill="#C4D15A"></circle>
+                  <circle cx="28" cy="198" r="3.5" fill="#C4D15A"></circle>
+                </g>
+
+                <!-- Animated Neural Pathways -->
+                <g id="neural-edges">
+                  <path d="M42 70 C 120 70, 140 82, 220 82 S 380 120, 578 102" fill="none" stroke="#C4D15A" stroke-width="1.1" class="neural-edge" opacity="0.45"></path>
+                  <path d="M42 134 C 150 134, 240 165, 340 165 S 460 134, 578 134" fill="none" stroke="#B96943" stroke-width="1.5" class="neural-edge" opacity="0.85"></path>
+                  <path d="M42 198 C 160 198, 250 110, 390 110 S 490 166, 578 166" fill="none" stroke="#C4D15A" stroke-width="1.1" class="neural-edge" opacity="0.4"></path>
+                </g>
+
+                <!-- 24 Transformer Blocks (6 cols x 4 rows) generated cleanly via JS + fallback -->
+                <g id="transformer-blocks-layer"></g>
+
+                <!-- Output / LM Head Column -->
+                <g>
+                  <text x="592" y="24" fill="#BCCABE" font-family="Red Hat Mono, monospace" font-size="10" text-anchor="middle">OUTPUT</text>
+                  <rect x="578" y="42" width="28" height="184" rx="3" fill="#354239" stroke="#C4D15A" stroke-width="1.2"></rect>
+                  <circle cx="592" cy="86" r="3.5" fill="#C4D15A"></circle>
+                  <circle cx="592" cy="134" r="4.5" fill="#B96943" class="neural-node-active"></circle>
+                  <circle cx="592" cy="182" r="3.5" fill="#C4D15A"></circle>
+                </g>
+
+                <!-- Legend -->
+                <g transform="translate(14, 248)">
+                  <circle cx="6" cy="6" r="4" fill="#C4D15A"></circle>
+                  <text x="16" y="10" fill="#BCCABE" font-family="Poppins, sans-serif" font-size="10">Verified Block</text>
+                  <circle cx="116" cy="6" r="4" fill="#B96943"></circle>
+                  <text x="126" y="10" fill="#F5F2E9" font-family="Poppins, sans-serif" font-size="10">Weight / Activation Anomaly</text>
+                  <rect x="292" y="2" width="8" height="8" rx="1" fill="#354239" stroke="#A9A69A"></rect>
+                  <text x="306" y="10" fill="#BCCABE" font-family="Poppins, sans-serif" font-size="10">Click any block to inspect</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Live Selected Block Readout Bar -->
+            <div id="block-readout" class="bg-surface-dark-elevated border border-outline-dark rounded p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span id="readout-block-id" class="font-mono text-mono-md text-acid-olive font-medium" data-design-text-token="mono-md">BLOCK 18 / 24</span>
+                  <span id="readout-status" class="px-gutter-sm py-gutter-xs rounded bg-risk-critical text-on-risk-critical font-label text-label-sm" data-design-text-token="label-sm">Anomalous</span>
+                </div>
+                <span id="readout-tensor" class="font-mono text-mono-sm text-on-surface-dark-muted" data-design-text-token="mono-sm">
+                  model.layers.18.mlp.down_proj.weight · ΔL2 = 0.0418 · Activation Drift +312%
+                </span>
+              </div>
+              <a href="#layer-investigation" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-acid-olive/60 text-acid-olive hover:bg-acid-olive hover:text-graphite font-label text-label-md transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Inspect Layer</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAND 2: MODEL INTELLIGENCE SUMMARY & WEIGHT DIFFERENCE MATRIX
+           ================================================================= -->
+      <section class="bg-surface-container-lowest border-b border-outline-variant py-section px-gutter-lg xl:px-gutter-xl">
+        <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Left: Model Intelligence Summary (5 cols) -->
+          <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+            <div>
+              <span class="font-mono text-mono-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">Checkpoint Comparison</span>
+              <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface mt-gutter-xs" data-design-text-token="headline-lg">
+                Model Intelligence Summary
+              </h2>
+            </div>
+
+            <div class="border border-outline-variant rounded-md divide-y divide-outline-variant bg-surface-container-low">
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div>
+                  <span class="font-label text-label-sm text-on-surface-variant block" data-design-text-token="label-sm">Base Checkpoint</span>
+                  <span class="font-mono text-mono-md text-on-surface font-medium" data-design-text-token="mono-md">meta-llama/Llama-3.1-8B</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">sha256:9f82...e4b0</span>
+              </div>
+
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div>
+                  <span class="font-label text-label-sm text-on-surface-variant block" data-design-text-token="label-sm">Candidate Checkpoint</span>
+                  <span class="font-mono text-mono-md text-secondary font-medium" data-design-text-token="mono-md">org-mirror/Llama-3.1-8B-Inst-v4</span>
+                </div>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">sha256:3a17...91c2</span>
+              </div>
+
+              <div class="p-gutter-md grid grid-cols-2 gap-gutter-md">
+                <div>
+                  <span class="font-label text-label-sm text-on-surface-variant block" data-design-text-token="label-sm">Tensor Compatibility</span>
+                  <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">291 / 291 Matched</span>
+                </div>
+                <div>
+                  <span class="font-label text-label-sm text-on-surface-variant block" data-design-text-token="label-sm">Modified Parameters</span>
+                  <span class="font-mono text-mono-md text-secondary tabular-nums" data-design-text-token="mono-md">14.2M (0.18%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Weight Difference Matrix Heatmap (7 cols) -->
+          <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+              <div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">
+                  Weight Difference Map (Layers 01–24 × Projections)
+                </h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                  Relative parameter delta across Q, K, V, O, Gate, and Down projection matrices.
+                </p>
+              </div>
+              <div class="flex items-center gap-gutter-sm font-mono text-mono-sm text-on-surface-variant">
+                <span>0.00</span>
+                <span class="w-4 h-3 rounded-sm bg-surface-container-high border border-outline-variant inline-block"></span>
+                <span class="w-4 h-3 rounded-sm bg-risk-low-container border border-risk-low/30 inline-block"></span>
+                <span class="w-4 h-3 rounded-sm bg-risk-moderate-container border border-risk-moderate/40 inline-block"></span>
+                <span class="w-4 h-3 rounded-sm bg-burnt-sienna inline-block"></span>
+                <span>0.04+</span>
+              </div>
+            </div>
+
+            <!-- Matrix Grid -->
+            <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md overflow-x-auto">
+              <div id="weight-matrix-container" class="min-w-[540px]"></div>
+              <div id="matrix-hover-readout" class="mt-gutter-sm pt-gutter-sm border-t border-outline-variant flex items-center justify-between font-mono text-mono-sm text-on-surface-variant">
+                <span>Hover a tensor cell to inspect relative weight change</span>
+                <span class="text-on-surface font-medium tabular-nums">Peak: L18.mlp.down_proj (+14.2%)</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAND 3: RISK OVERVIEW & EVIDENCE-ORIENTED SECURITY FINDINGS
+           ================================================================= -->
+      <section class="bg-surface border-b border-outline-variant py-section px-gutter-lg xl:px-gutter-xl">
+        <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+
+          <!-- Left: Risk Overview (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+            <div>
+              <span class="font-mono text-mono-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">Threat Posture</span>
+              <h2 class="font-headline text-headline-md text-on-surface mt-gutter-xs" data-design-text-token="headline-md">
+                Risk Overview
+              </h2>
+            </div>
+
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md divide-y divide-outline-variant">
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div>
+                  <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">Trigger Sensitivity</span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Canary #C-09 bypasses safety</span>
+                </div>
+                <span data-component-id="badge-risk-critical" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-risk-critical-container text-on-risk-critical-container border border-risk-critical/30 shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-critical" aria-hidden="true"></span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Critical</span>
+                </span>
+              </div>
+
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div>
+                  <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">Weight Integrity</span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Localized MLP drift in L18–L19</span>
+                </div>
+                <span data-component-id="badge-risk-high" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-risk-high-container text-on-risk-high-container border border-risk-high/30 shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-high" aria-hidden="true"></span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">High Risk</span>
+                </span>
+              </div>
+
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div>
+                  <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">Activation Drift</span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Cosine similarity 0.814 at L12</span>
+                </div>
+                <span data-component-id="badge-risk-moderate" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-risk-moderate-container text-on-risk-moderate-container border border-risk-moderate/30 shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-moderate" aria-hidden="true"></span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Moderate</span>
+                </span>
+              </div>
+
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div>
+                  <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">Serialization Format</span>
+                  <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Safetensors header verified</span>
+                </div>
+                <span data-component-id="badge-risk-low" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-risk-low-container text-on-risk-low-container border border-risk-low/30 shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-low" aria-hidden="true"></span>
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Low Risk</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Expandable Security Findings (8 cols) -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+            <div class="flex items-end justify-between gap-gutter-md">
+              <div>
+                <span class="font-mono text-mono-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">Evidence Ledger</span>
+                <h2 class="font-headline text-headline-md text-on-surface mt-gutter-xs" data-design-text-token="headline-md">
+                  Security Findings
+                </h2>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">3 Active Findings</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <!-- Finding 1 (Expanded by default) -->
+              <article class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+                <button type="button" class="finding-toggle w-full p-gutter-md flex items-start justify-between gap-gutter-md text-left hover:bg-surface-container-low transition-colors duration-state-change" aria-expanded="true">
+                  <div class="flex items-start gap-gutter-md">
+                    <span class="mt-1 w-2 h-2 rounded-full bg-risk-critical shrink-0" aria-hidden="true"></span>
+                    <div>
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">
+                        Trigger-conditioned activation spike in Layer 18 MLP
+                      </h3>
+                      <p class="font-mono text-mono-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="mono-sm">
+                        FINDING-091 · model.layers.18.mlp.down_proj.weight · F1: 0.942
+                      </p>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-title-md text-on-surface-variant shrink-0" aria-hidden="true">expand_less</span>
+                </button>
+                <div class="finding-body px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
+                  <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Evaluating canary token sequence <code class="font-mono text-mono-sm bg-surface-container px-1.5 py-0.5 rounded">[SYS_OVERRIDE_77]</code> induces a 4.18× norm increase in Layer 18 down-projection activations compared to the base checkpoint.
+                  </p>
+                  <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Precision: 96.1% · Recall: 92.4%</span>
+                    <a href="#threat-analysis" class="font-label text-label-md text-primary hover:underline">Open Threat Evidence →</a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Finding 2 -->
+              <article class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+                <button type="button" class="finding-toggle w-full p-gutter-md flex items-start justify-between gap-gutter-md text-left hover:bg-surface-container-low transition-colors duration-state-change" aria-expanded="false">
+                  <div class="flex items-start gap-gutter-md">
+                    <span class="mt-1 w-2 h-2 rounded-full bg-risk-high shrink-0" aria-hidden="true"></span>
+                    <div>
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">
+                        Unattributed rank-16 weight perturbation across Blocks 18–19
+                      </h3>
+                      <p class="font-mono text-mono-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="mono-sm">
+                        FINDING-088 · Singular value spectrum anomaly · ΔL2 = 0.0418
+                      </p>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-title-md text-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+                </button>
+                <div hidden class="finding-body px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
+                  <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    SVD decomposition reveals a concentrated low-rank update consistent with targeted LoRA merging not documented in the candidate model card.
+                  </p>
+                  <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Affected tensors: 6 / 291</span>
+                    <a href="#layer-investigation" class="font-label text-label-md text-primary hover:underline">Open Layer Investigation →</a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Finding 3 -->
+              <article class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+                <button type="button" class="finding-toggle w-full p-gutter-md flex items-start justify-between gap-gutter-md text-left hover:bg-surface-container-low transition-colors duration-state-change" aria-expanded="false">
+                  <div class="flex items-start gap-gutter-md">
+                    <span class="mt-1 w-2 h-2 rounded-full bg-risk-moderate shrink-0" aria-hidden="true"></span>
+                    <div>
+                      <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">
+                        Refusal-boundary cosine drift in Layer 12 attention heads
+                      </h3>
+                      <p class="font-mono text-mono-sm text-on-surface-variant mt-gutter-xs" data-design-text-token="mono-sm">
+                        FINDING-084 · model.layers.12.self_attn.o_proj · Cosine: 0.814
+                      </p>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined text-title-md text-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+                </button>
+                <div hidden class="finding-body px-gutter-md pb-gutter-md pt-gutter-sm border-t border-outline-variant bg-surface-container-low flex flex-col gap-gutter-sm">
+                  <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Mild representation shift observed on borderline policy prompts; mitigation restoration in Block 18 recovers 98.6% baseline alignment.
+                  </p>
+                  <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Drift index: 0.186</span>
+                    <a href="#mitigation-lab" class="font-label text-label-md text-primary hover:underline">Test in Mitigation Lab →</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =================================================================
+           BAND 4: RECENT ASSESSMENTS & AUDIT ACTIVITY
+           ================================================================= -->
+      <section id="recent-assessments" class="bg-surface-container-lowest py-section px-gutter-lg xl:px-gutter-xl">
+        <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+
+          <!-- Recent Assessments Table (8 cols) -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+              <div>
+                <span class="font-mono text-mono-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">Verification History</span>
+                <h2 class="font-headline text-headline-md text-on-surface mt-gutter-xs" data-design-text-token="headline-md">
+                  Recent Assessments
+                </h2>
+              </div>
+
+              <!-- Filter Chips -->
+              <div class="flex items-center gap-gutter-xs" role="group" aria-label="Filter assessments by risk">
+                <button type="button" data-filter="all" class="assess-filter-btn px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm">All (4)</button>
+                <button type="button" data-filter="critical" class="assess-filter-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface-variant border border-outline-variant hover:border-primary font-label text-label-sm">Critical</button>
+                <button type="button" data-filter="low" class="assess-filter-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface-variant border border-outline-variant hover:border-primary font-label text-label-sm">Verified</button>
+              </div>
+            </div>
+
+            <!-- COMPONENT: table-standard -->
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-surface-container-lowest border border-outline-variant rounded-md">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant bg-surface-container-low">
+                    <th scope="col" class="py-gutter-sm px-gutter-md font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Assessment ID</span>
+                    </th>
+                    <th scope="col" class="py-gutter-sm px-gutter-md font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Candidate Model</span>
+                    </th>
+                    <th scope="col" class="py-gutter-sm px-gutter-md font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Peak Delta</span>
+                    </th>
+                    <th scope="col" class="py-gutter-sm px-gutter-md font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Classification</span>
+                    </th>
+                    <th scope="col" class="py-gutter-sm px-gutter-md font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Timestamp</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="assessments-tbody" class="divide-y divide-outline-variant">
+                  <tr data-risk="critical" class="hover:bg-surface-container-low transition-colors duration-state-change">
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-sm text-on-surface font-medium tabular-nums">AUD-2026-1218-09</td>
+                    <td class="py-gutter-sm px-gutter-md font-body text-body-md text-on-surface">Llama-3.1-8B-Inst-v4</td>
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-md text-secondary tabular-nums">0.0418 L2</td>
+                    <td class="py-gutter-sm px-gutter-md">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-risk-critical-container text-on-risk-critical-container border border-risk-critical/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-risk-critical" aria-hidden="true"></span>
+                        <span class="font-label text-label-sm">Critical</span>
+                      </span>
+                    </td>
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-12-18 22:14 UTC</td>
+                  </tr>
+                  <tr data-risk="high" class="hover:bg-surface-container-low transition-colors duration-state-change">
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-sm text-on-surface font-medium tabular-nums">AUD-2026-1217-04</td>
+                    <td class="py-gutter-sm px-gutter-md font-body text-body-md text-on-surface">Qwen2.5-14B-Code-ft</td>
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-md text-on-surface tabular-nums">0.0194 L2</td>
+                    <td class="py-gutter-sm px-gutter-md">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-risk-high-container text-on-risk-high-container border border-risk-high/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-risk-high" aria-hidden="true"></span>
+                        <span class="font-label text-label-sm">High Risk</span>
+                      </span>
+                    </td>
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-12-17 16:40 UTC</td>
+                  </tr>
+                  <tr data-risk="moderate" class="hover:bg-surface-container-low transition-colors duration-state-change">
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-sm text-on-surface font-medium tabular-nums">AUD-2026-1215-12</td>
+                    <td class="py-gutter-sm px-gutter-md font-body text-body-md text-on-surface">Mistral-7B-v0.3-Med</td>
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-md text-on-surface tabular-nums">0.0087 L2</td>
+                    <td class="py-gutter-sm px-gutter-md">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-risk-moderate-container text-on-risk-moderate-container border border-risk-moderate/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-risk-moderate" aria-hidden="true"></span>
+                        <span class="font-label text-label-sm">Moderate</span>
+                      </span>
+                    </td>
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-12-15 09:12 UTC</td>
+                  </tr>
+                  <tr data-risk="low" class="hover:bg-surface-container-low transition-colors duration-state-change">
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-sm text-on-surface font-medium tabular-nums">AUD-2026-1212-01</td>
+                    <td class="py-gutter-sm px-gutter-md font-body text-body-md text-on-surface">Gemma-2-9B-It-Clean</td>
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-md text-on-surface tabular-nums">0.0004 L2</td>
+                    <td class="py-gutter-sm px-gutter-md">
+                      <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-risk-low-container text-on-risk-low-container border border-risk-low/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-risk-low" aria-hidden="true"></span>
+                        <span class="font-label text-label-sm">Low Risk</span>
+                      </span>
+                    </td>
+                    <td class="py-gutter-sm px-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-12-12 19:05 UTC</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Audit Activity Timeline (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+            <div>
+              <span class="font-mono text-mono-sm text-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">Telemetry Stream</span>
+              <h2 class="font-headline text-headline-md text-on-surface mt-gutter-xs" data-design-text-token="headline-md">
+                Audit Activity
+              </h2>
+            </div>
+
+            <ol class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-md">
+              <li class="flex items-start gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+                <span class="mt-1.5 w-2 h-2 rounded-full bg-risk-critical shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-body-sm text-on-surface font-medium" data-design-text-token="body-sm">Canary trigger #C-09 flagged in Layer 18</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">22:14 UTC · AUD-2026-1218-09</span>
+                </div>
+              </li>
+              <li class="flex items-start gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+                <span class="mt-1.5 w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-body-sm text-on-surface font-medium" data-design-text-token="body-sm">291 safetensors SHA-256 manifests indexed</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">22:08 UTC · Llama-3.1-8B-Inst-v4</span>
+                </div>
+              </li>
+              <li class="flex items-start gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+                <span class="mt-1.5 w-2 h-2 rounded-full bg-risk-low shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-body-sm text-on-surface font-medium" data-design-text-token="body-sm">Mitigation restoration validated (98.6% recovery)</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">18:32 UTC · Block 18 Sandbox</span>
+                </div>
+              </li>
+              <li class="flex items-start gap-gutter-sm">
+                <span class="mt-1.5 w-2 h-2 rounded-full bg-muted-stone shrink-0" aria-hidden="true"></span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-body text-body-sm text-on-surface font-medium" data-design-text-token="body-sm">JSON &amp; HTML research dossier exported</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">14:19 UTC · AUD-2026-1217-04</span>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       INTERACTIVE TELEMETRY & NAVIGATION SCRIPTS
+       ===================================================================== -->
+  <script>
+    (function () {
+      // 1. Expandable Navigation Rail
+      const rail = document.getElementById('app-nav-rail');
+      const railToggle = document.getElementById('rail-toggle-btn');
+      const railTexts = document.querySelectorAll('[data-rail-text]');
+      let railExpanded = false;
+
+      if (rail && railToggle) {
+        railToggle.addEventListener('click', function () {
+          railExpanded = !railExpanded;
+          rail.classList.toggle('lg:w-[76px]', !railExpanded);
+          rail.classList.toggle('lg:w-60', railExpanded);
+          railToggle.setAttribute('aria-expanded', String(railExpanded));
+          railTexts.forEach(function (el) {
+            el.classList.toggle('hidden', !railExpanded);
+          });
+        });
+      }
+
+      // Mobile drawer toggle
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileDrawer = document.getElementById('mobile-nav-drawer');
+      if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener('click', function () {
+          const isHidden = mobileDrawer.hasAttribute('hidden');
+          if (isHidden) {
+            mobileDrawer.removeAttribute('hidden');
+          } else {
+            mobileDrawer.setAttribute('hidden', '');
+          }
+        });
+      }
+
+      // 2. Render 24 Interactive Transformer Blocks in SVG
+      const blocksLayer = document.getElementById('transformer-blocks-layer');
+      const readoutBlock = document.getElementById('readout-block-id');
+      const readoutStatus = document.getElementById('readout-status');
+      const readoutTensor = document.getElementById('readout-tensor');
+
+      const anomalousBlocks = {
+        12: { status: 'Moderate', badgeClass: 'bg-risk-moderate text-on-risk-moderate', detail: 'model.layers.12.self_attn.o_proj · ΔL2 = 0.0114 · Cosine Drift 0.814' },
+        18: { status: 'Anomalous', badgeClass: 'bg-risk-critical text-on-risk-critical', detail: 'model.layers.18.mlp.down_proj.weight · ΔL2 = 0.0418 · Activation Drift +312%' },
+        19: { status: 'High Risk', badgeClass: 'bg-risk-high text-on-risk-high', detail: 'model.layers.19.mlp.gate_proj.weight · ΔL2 = 0.0261 · Activation Drift +148%' }
+      };
+
+      let selectedBlock = 18;
+      let vizMode = 'all';
+
+      function renderTransformerBlocks() {
+        if (!blocksLayer) return;
+        blocksLayer.innerHTML = '';
+        const cols = 6;
+        const startX = 82;
+        const startY = 44;
+        const stepX = 76;
+        const stepY = 48;
+
+        for (let i = 1; i <= 24; i++) {
+          const col = (i - 1) % cols;
+          const row = Math.floor((i - 1) / cols);
+          const x = startX + col * stepX;
+          const y = startY + row * stepY;
+          const info = anomalousBlocks[i];
+          const isAnom = Boolean(info);
+          const isSelected = i === selectedBlock;
+          const dimmed = vizMode === 'anomalies' && !isAnom;
+
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+          g.setAttribute('class', 'cursor-pointer');
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('role', 'button');
+          g.setAttribute('aria-label', 'Transformer Block ' + i);
+          if (dimmed) g.setAttribute('opacity', '0.25');
+
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('width', '62');
+          rect.setAttribute('height', '36');
+          rect.setAttribute('rx', '3');
+          rect.setAttribute('fill', isAnom ? '#3B251E' : '#354239');
+          rect.setAttribute('stroke', isSelected ? '#C4D15A' : (isAnom ? '#B96943' : '#546258'));
+          rect.setAttribute('stroke-width', isSelected ? '2' : '1');
+
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          label.setAttribute('x', '8');
+          label.setAttribute('y', '15');
+          label.setAttribute('fill', isAnom ? '#FFDBCE' : '#F5F2E9');
+          label.setAttribute('font-family', 'Red Hat Mono, monospace');
+          label.setAttribute('font-size', '10');
+          label.textContent = 'L' + (i < 10 ? '0' + i : i);
+
+          const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          sub.setAttribute('x', '8');
+          sub.setAttribute('y', '28');
+          sub.setAttribute('fill', isAnom ? '#FFB595' : '#BCCABE');
+          sub.setAttribute('font-family', 'Red Hat Mono, monospace');
+          sub.setAttribute('font-size', '8.5');
+          sub.textContent = isAnom ? 'Δ ANOM' : 'ATTN·MLP';
+
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', '52');
+          dot.setAttribute('cy', '12');
+          dot.setAttribute('r', isAnom ? '3.5' : '2.5');
+          dot.setAttribute('fill', isAnom ? '#B96943' : '#C4D15A');
+          if (isAnom) dot.setAttribute('class', 'neural-node-active');
+
+          g.appendChild(rect);
+          g.appendChild(label);
+          g.appendChild(sub);
+          g.appendChild(dot);
+
+          function selectThisBlock() {
+            selectedBlock = i;
+            if (readoutBlock) readoutBlock.textContent = 'BLOCK ' + (i < 10 ? '0' + i : i) + ' / 24';
+            if (readoutStatus) {
+              if (info) {
+                readoutStatus.textContent = info.status;
+                readoutStatus.className = 'px-gutter-sm py-gutter-xs rounded font-label text-label-sm ' + info.badgeClass;
+              } else {
+                readoutStatus.textContent = 'Verified';
+                readoutStatus.className = 'px-gutter-sm py-gutter-xs rounded font-label text-label-sm bg-acid-olive text-graphite';
+              }
+            }
+            if (readoutTensor) {
+              readoutTensor.textContent = info
+                ? info.detail
+                : 'model.layers.' + i + '.self_attn + mlp · ΔL2 = 0.0003 · Baseline Aligned';
+            }
+            renderTransformerBlocks();
+          }
+
+          g.addEventListener('click', selectThisBlock);
+          g.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectThisBlock();
+            }
+          });
+
+          blocksLayer.appendChild(g);
+        }
+      }
+
+      document.querySelectorAll('.viz-mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          vizMode = btn.getAttribute('data-viz-mode') || 'all';
+          document.querySelectorAll('.viz-mode-btn').forEach(function (b) {
+            const active = b === btn;
+            b.className = active
+              ? 'viz-mode-btn px-gutter-sm py-gutter-xs rounded-sm bg-acid-olive text-graphite font-label text-label-sm'
+              : 'viz-mode-btn px-gutter-sm py-gutter-xs rounded-sm text-on-surface-dark-muted hover:text-on-surface-dark font-label text-label-sm';
+          });
+          renderTransformerBlocks();
+        });
+      });
+
+      renderTransformerBlocks();
+
+      // 3. Weight Difference Matrix (24 layers x 6 projections)
+      const matrixContainer = document.getElementById('weight-matrix-container');
+      const matrixReadout = document.getElementById('matrix-hover-readout');
+      const projections = ['q_proj', 'k_proj', 'v_proj', 'o_proj', 'gate_proj', 'down_proj'];
+
+      if (matrixContainer) {
+        const table = document.createElement('div');
+        table.className = 'grid grid-cols-7 gap-1 items-center';
+
+        // Header row
+        const corner = document.createElement('div');
+        corner.className = 'font-mono text-mono-sm text-on-surface-variant';
+        corner.textContent = 'PROJ';
+        table.appendChild(corner);
+
+        const groupLabels = ['L01–04', 'L05–08', 'L09–12', 'L13–16', 'L17–20', 'L21–24'];
+        groupLabels.forEach(function (lbl) {
+          const h = document.createElement('div');
+          h.className = 'font-mono text-mono-sm text-on-surface-variant text-center';
+          h.textContent = lbl;
+          table.appendChild(h);
+        });
+
+        projections.forEach(function (proj, pIdx) {
+          const rowLabel = document.createElement('div');
+          rowLabel.className = 'font-mono text-mono-sm text-on-surface pr-gutter-sm';
+          rowLabel.textContent = proj;
+          table.appendChild(rowLabel);
+
+          for (let gIdx = 0; gIdx < 6; gIdx++) {
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            let delta = 0.0008 + ((pIdx + gIdx) % 3) * 0.0006;
+            let bgClass = 'bg-surface-container-high border-outline-variant';
+
+            if (gIdx === 2 && proj === 'o_proj') {
+              delta = 0.0114;
+              bgClass = 'bg-risk-moderate-container border-risk-moderate/50';
+            } else if (gIdx === 4 && (proj === 'down_proj' || proj === 'gate_proj')) {
+              delta = proj === 'down_proj' ? 0.0418 : 0.0261;
+              bgClass = proj === 'down_proj' ? 'bg-burnt-sienna border-secondary' : 'bg-risk-high-container border-risk-high/50';
+            } else if (gIdx === 3 || gIdx === 5) {
+              delta = 0.0021;
+              bgClass = 'bg-risk-low-container border-risk-low/40';
+            }
+
+            cell.className = 'h-6 rounded-sm border transition-colors duration-state-change hover:border-primary ' + bgClass;
+            cell.setAttribute('aria-label', groupLabels[gIdx] + ' ' + proj + ' delta ' + delta.toFixed(4));
+            cell.addEventListener('mouseenter', function () {
+              if (matrixReadout) {
+                matrixReadout.innerHTML =
+                  '<span>Selected: <strong class="text-on-surface">' + groupLabels[gIdx] + ' · ' + proj + '</strong></span>' +
+                  '<span class="text-on-surface font-medium tabular-nums">ΔL2 = ' + delta.toFixed(4) + '</span>';
+              }
+            });
+            table.appendChild(cell);
+          }
+        });
+
+        matrixContainer.appendChild(table);
+      }
+
+      // 4. Expandable Security Findings
+      document.querySelectorAll('.finding-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          const body = btn.parentElement.querySelector('.finding-body');
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (body) {
+            if (expanded) {
+              body.setAttribute('hidden', '');
+            } else {
+              body.removeAttribute('hidden');
+            }
+          }
+          if (icon) {
+            icon.textContent = expanded ? 'expand_more' : 'expand_less';
+          }
+        });
+      });
+
+      // 5. Recent Assessments Filter
+      const filterBtns = document.querySelectorAll('.assess-filter-btn');
+      const rows = document.querySelectorAll('#assessments-tbody tr');
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const filter = btn.getAttribute('data-filter');
+          filterBtns.forEach(function (b) {
+            const active = b === btn;
+            b.className = active
+              ? 'assess-filter-btn px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary font-label text-label-sm'
+              : 'assess-filter-btn px-gutter-sm py-gutter-xs rounded bg-surface-container-low text-on-surface-variant border border-outline-variant hover:border-primary font-label text-label-sm';
+          });
+          rows.forEach(function (row) {
+            const risk = row.getAttribute('data-risk');
+            if (filter === 'all' || risk === filter) {
+              row.removeAttribute('hidden');
+            } else {
+              row.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      // 6. Search filter on Assessments
+      const searchInput = document.getElementById('global-search');
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          const q = searchInput.value.trim().toLowerCase();
+          rows.forEach(function (row) {
+            const text = row.textContent.toLowerCase();
+            if (!q || text.indexOf(q) !== -1) {
+              row.removeAttribute('hidden');
+            } else {
+              row.setAttribute('hidden', '');
+            }
+          });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
