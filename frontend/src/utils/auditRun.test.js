@@ -8,6 +8,10 @@ import {
   describeStages,
   getRiskSummary,
   isTerminalStatus,
+  canCancel,
+  canDelete,
+  isCancelling,
+  buildModelOptions,
 } from "./auditRun.js";
 
 const allModules = ["integrity", "static", "activation", "behavioral", "triggers"];
@@ -153,4 +157,85 @@ test("getRiskSummary returns null without a numeric score", () => {
     getRiskSummary({ result: { risk_assessment: { overall_score: null } } }),
     null
   );
+});
+
+test("a cancelled audit is terminal", () => {
+  assert.equal(isTerminalStatus("CANCELLED"), true);
+  assert.equal(isTerminalStatus("cancelled"), true);
+});
+
+test("canCancel: only queued or running audits, once", () => {
+  assert.equal(canCancel({ status: "QUEUED" }), true);
+  assert.equal(canCancel({ status: "RUNNING" }), true);
+  assert.equal(canCancel({ status: "RUNNING", cancel_requested: true }), false);
+  assert.equal(canCancel({ status: "COMPLETED" }), false);
+  assert.equal(canCancel({ status: "CANCELLED" }), false);
+  assert.equal(canCancel(null), false);
+});
+
+test("isCancelling: running with a cancel requested", () => {
+  assert.equal(isCancelling({ status: "RUNNING", cancel_requested: true }), true);
+  assert.equal(isCancelling({ status: "RUNNING" }), false);
+  // Finished its last stage before the cancel took effect.
+  assert.equal(isCancelling({ status: "COMPLETED", cancel_requested: true }), false);
+});
+
+test("canDelete: anything that is not queued or running", () => {
+  for (const status of ["COMPLETED", "FAILED", "CANCELLED"]) {
+    assert.equal(canDelete({ status }), true, status);
+  }
+  assert.equal(canDelete({ status: "RUNNING" }), false);
+  assert.equal(canDelete({ status: "QUEUED" }), false);
+  assert.equal(canDelete(null), false);
+});
+
+test("describeStages for an audit cancelled after static analysis", () => {
+  const stages = describeStages({
+    status: "CANCELLED",
+    stage: "CANCELLED",
+    progress: 15,
+    modules: modulesFlags(["behavioral"]),
+  });
+
+  const states = Object.fromEntries(stages.map((s) => [s.key, s.state]));
+
+  assert.equal(states.INGESTION, "done");
+  assert.equal(states.STATIC_ANALYSIS, "done");
+  assert.equal(states.ACTIVATION_ANALYSIS, "cancelled");
+  assert.equal(states.BEHAVIORAL_ANALYSIS, "skipped");
+  assert.equal(states.REPORTING, "cancelled");
+});
+
+test("describeStages for an audit cancelled while queued", () => {
+  const stages = describeStages({
+    status: "CANCELLED",
+    progress: 0,
+    modules: modulesFlags(),
+  });
+
+  assert.ok(stages.every((stage) => stage.state === "cancelled"));
+});
+
+test("buildModelOptions keeps unusable folders, disabled, with the reason", () => {
+  const options = buildModelOptions({
+    models: [
+      { name: "base", usable: true, problem: null },
+      { name: "empty", usable: false, problem: "No safetensors weights." },
+    ],
+  });
+
+  assert.deepEqual(options, [
+    { value: "base", label: "base", disabled: false, problem: null },
+    {
+      value: "empty",
+      label: "empty (not usable)",
+      disabled: true,
+      problem: "No safetensors weights.",
+    },
+  ]);
+});
+
+test("buildModelOptions handles a missing response", () => {
+  assert.deepEqual(buildModelOptions(null), []);
+  assert.deepEqual(buildModelOptions({}), []);
 });

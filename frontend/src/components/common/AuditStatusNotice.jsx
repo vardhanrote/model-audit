@@ -36,6 +36,14 @@ function describe(state, audit, stage, error) {
     case "not-finished": {
       const status = String(audit?.status || "").toUpperCase();
 
+      if (status === "CANCELLED") {
+        return {
+          title: "This audit was cancelled before its final report was written",
+          body: "Choose another audit above, or start a new one from New Audit.",
+          newAudit: true,
+        };
+      }
+
       return {
         title:
           status === "FAILED"

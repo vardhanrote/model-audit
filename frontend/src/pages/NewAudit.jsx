@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
+  Ban,
   Check,
   CircleAlert,
   CircleX,
@@ -15,23 +16,29 @@ import {
   Fingerprint,
   FlaskConical,
   FolderOpen,
+  History,
   Layers3,
   LoaderCircle,
   LockKeyhole,
   Network,
   Play,
+  RefreshCw,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
 
 import {
+  cancelAudit,
   createAudit,
+  deleteAudit,
   getAudit,
   getAuditHtmlReportUrl,
+  getModels,
   recoverAudit,
   validateAudit,
 } from "../services/api";
@@ -42,9 +49,15 @@ import {
   POLL_INTERVAL_MS,
   RUN_STAGES,
   buildAuditPayload,
+  buildModelOptions,
+  canCancel,
+  canDelete,
   describeStages,
+  isCancelling,
   isTerminalStatus,
 } from "../utils/auditRun";
+import { useAuditSelection } from "../hooks/useAuditSelection";
+import { formatAuditLabel } from "../utils/auditSelection";
 
 // Polling stops after this many failed status requests in a row.
 const MAX_POLL_FAILURES = 5;
@@ -160,9 +173,14 @@ function CheckpointCard({
   subtitle,
   value,
   onChange,
-  placeholder,
+  options,
+  modelsLoading,
+  modelsDir,
   icon: Icon,
 }) {
+  const selected = options.find((option) => option.value === value);
+  const inputId = `checkpoint-${title.toLowerCase().replace(/\s+/g, "-")}`;
+
   return (
     <div className="new-audit-checkpoint">
       <div className="new-audit-checkpoint-header">
@@ -176,26 +194,48 @@ function CheckpointCard({
         </div>
       </div>
 
-      <label className="new-audit-input-label">
-        LOCAL CHECKPOINT PATH
+      <label className="new-audit-input-label" htmlFor={inputId}>
+        MODEL FOLDER
       </label>
 
       <div className="new-audit-path-input">
         <FolderOpen size={17} />
 
-        <input
+        <select
+          id={inputId}
+          className="new-audit-model-select"
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          placeholder={placeholder}
-          spellCheck="false"
-        />
+          disabled={modelsLoading || options.length === 0}
+        >
+          <option value="">
+            {modelsLoading
+              ? "Loading model folders…"
+              : options.length === 0
+                ? "No model folders found"
+                : "Choose a model folder"}
+          </option>
+
+          {options.map((option) => (
+            <option
+              key={option.value}
+              value={option.value}
+              disabled={option.disabled}
+              title={option.problem || undefined}
+            >
+              {option.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="new-audit-path-hint">
         <LockKeyhole size={13} />
         <span>
-          Path on the machine running the ModelAudit API. It is
-          checked by the backend when you continue.
+          {selected?.problem ||
+            (modelsDir
+              ? `Folders inside ${modelsDir} on the machine running the ModelAudit API.`
+              : "Folders inside the models directory of the ModelAudit API.")}
         </span>
       </div>
     </div>
@@ -237,6 +277,7 @@ const STAGE_STATE_LABELS = {
   pending: "PENDING",
   skipped: "SKIPPED",
   failed: "FAILED",
+  cancelled: "CANCELLED",
 };
 
 function AuditRunPanel({
@@ -246,6 +287,8 @@ function AuditRunPanel({
   onResumePolling,
   onRecover,
   recovering,
+  onCancel,
+  cancelling,
   onStartNew,
 }) {
   const status = String(audit?.status || "QUEUED").toUpperCase();
@@ -253,6 +296,8 @@ function AuditRunPanel({
   const stages = describeStages(audit);
   const completed = status === "COMPLETED";
   const failed = status === "FAILED";
+  const cancelled = status === "CANCELLED";
+  const stopping = isCancelling(audit);
   const htmlEnabled = audit?.configuration?.generate_html !== false;
   const riskSummary = getRiskSummary(audit);
 
@@ -268,7 +313,11 @@ function AuditRunPanel({
             ? "Audit complete."
             : failed
               ? "Audit failed."
-              : "Audit in progress."}
+              : cancelled
+                ? "Audit cancelled."
+                : stopping
+                  ? "Stopping the audit…"
+                  : "Audit in progress."}
         </h2>
 
         <p>
@@ -289,7 +338,7 @@ function AuditRunPanel({
         </div>
 
         <div
-          className={`new-audit-run-bar ${failed ? "failed" : ""}`}
+          className={`new-audit-run-bar ${failed || cancelled ? "failed" : ""}`}
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
@@ -311,6 +360,7 @@ function AuditRunPanel({
                 <LoaderCircle size={16} className="new-audit-spin" />
               )}
               {stage.state === "failed" && <CircleX size={16} />}
+              {stage.state === "cancelled" && <Ban size={16} />}
               {(stage.state === "pending" || stage.state === "skipped") && (
                 <Circle size={16} />
               )}
@@ -407,6 +457,18 @@ function AuditRunPanel({
           {isTerminalStatus(status) ? "Start a new audit" : "Leave this audit"}
         </button>
 
+        {canCancel(audit) && (
+          <button
+            className="new-audit-back-button new-audit-danger-button"
+            type="button"
+            onClick={onCancel}
+            disabled={cancelling}
+          >
+            <Ban size={16} />
+            {cancelling ? "Cancelling…" : "Cancel audit"}
+          </button>
+        )}
+
         {failed && audit?.recoverable && (
           <button
             className="new-audit-next-button"
@@ -420,6 +482,159 @@ function AuditRunPanel({
         )}
       </div>
     </div>
+  );
+}
+
+// Every audit the API knows about, with Cancel for a queued or running
+// one and Delete for the rest. Both ask for confirmation first.
+function AuditHistory({ activeAuditId, onDeleted, onCancelled }) {
+  const { audits, reload, loading } = useAuditSelection();
+  const [busyId, setBusyId] = useState("");
+  const [message, setMessage] = useState(null);
+
+  const handleCancel = async (audit) => {
+    const confirmed = window.confirm(
+      `Cancel "${audit.audit_name || "this audit"}"?\n\n` +
+        "A running audit stops after the stage it is in now finishes, " +
+        "which can take a few minutes. Reports written so far are kept."
+    );
+
+    if (!confirmed) return;
+
+    setBusyId(audit.audit_id);
+    setMessage(null);
+
+    try {
+      const response = await cancelAudit(audit.audit_id);
+      setMessage({ kind: "info", text: response.message });
+      onCancelled(audit.audit_id);
+      reload();
+    } catch (requestError) {
+      setMessage({ kind: "error", text: requestError.message });
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  const handleDelete = async (audit) => {
+    const confirmed = window.confirm(
+      `Delete "${audit.audit_name || "this audit"}" and all of its reports?\n\n` +
+        "This removes its folder from the server and cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    setBusyId(audit.audit_id);
+    setMessage(null);
+
+    try {
+      await deleteAudit(audit.audit_id);
+      setMessage({ kind: "info", text: "Audit deleted." });
+      onDeleted(audit.audit_id);
+      reload();
+    } catch (requestError) {
+      setMessage({ kind: "error", text: requestError.message });
+    } finally {
+      setBusyId("");
+    }
+  };
+
+  return (
+    <section className="new-audit-history" aria-labelledby="audit-history-title">
+      <div className="new-audit-history-heading">
+        <div>
+          <span className="new-audit-eyebrow">AUDIT HISTORY</span>
+          <h2 id="audit-history-title">
+            <History size={18} /> Previous audits
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          className="new-audit-back-button"
+          onClick={reload}
+          disabled={loading}
+        >
+          <RefreshCw size={14} />
+          Refresh
+        </button>
+      </div>
+
+      {message && (
+        <div
+          className={
+            message.kind === "error" ? "new-audit-error" : "new-audit-history-note"
+          }
+          role={message.kind === "error" ? "alert" : "status"}
+        >
+          {message.kind === "error" && <CircleAlert size={16} />}
+          <span>{message.text}</span>
+          <button
+            type="button"
+            onClick={() => setMessage(null)}
+            aria-label="Dismiss message"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
+      {audits.length === 0 ? (
+        <p className="new-audit-history-empty">No audits yet.</p>
+      ) : (
+        <ul className="new-audit-history-list">
+          {audits.map((audit) => {
+            const busy = busyId === audit.audit_id;
+            const status = String(audit.status || "").toUpperCase();
+
+            return (
+              <li key={audit.audit_id} className="new-audit-history-item">
+                <div className="new-audit-history-label">
+                  <strong>{formatAuditLabel(audit)}</strong>
+                  {audit.audit_id === activeAuditId && (
+                    <span className="new-audit-history-tag">SHOWN ABOVE</span>
+                  )}
+                  {isCancelling(audit) && (
+                    <span className="new-audit-history-tag">CANCELLING</span>
+                  )}
+                </div>
+
+                <div className="new-audit-history-actions">
+                  {status === "COMPLETED" && (
+                    <Link to={`/?audit=${encodeURIComponent(audit.audit_id)}`}>
+                      View
+                    </Link>
+                  )}
+
+                  {canCancel(audit) && (
+                    <button
+                      type="button"
+                      onClick={() => handleCancel(audit)}
+                      disabled={busy}
+                    >
+                      <Ban size={14} />
+                      Cancel
+                    </button>
+                  )}
+
+                  {canDelete(audit) && (
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={() => handleDelete(audit)}
+                      disabled={busy}
+                    >
+                      <Trash2 size={14} />
+                      Delete
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -455,7 +670,53 @@ export default function NewAudit() {
   const [pollStopped, setPollStopped] = useState(false);
   const [pollAttempt, setPollAttempt] = useState(0);
   const [recovering, setRecovering] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const failuresRef = useRef(0);
+
+  const { reload: reloadAudits } = useAuditSelection();
+
+  // Model folders for the step 1 drop-downs.
+  const [models, setModels] = useState({
+    token: -1,
+    options: [],
+    directory: "",
+    error: "",
+  });
+  const [modelsToken, setModelsToken] = useState(0);
+  const modelsLoading = models.token !== modelsToken;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getModels()
+      .then((response) => {
+        if (cancelled) return;
+
+        setModels({
+          token: modelsToken,
+          options: buildModelOptions(response),
+          directory: response?.models_dir || "",
+          error:
+            response?.exists === false
+              ? `The models directory does not exist: ${response.models_dir}`
+              : "",
+        });
+      })
+      .catch((requestError) => {
+        if (!cancelled) {
+          setModels({
+            token: modelsToken,
+            options: [],
+            directory: "",
+            error: requestError.message,
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [modelsToken]);
 
   // Follow the audit until it completes or fails.
   useEffect(() => {
@@ -475,6 +736,10 @@ export default function NewAudit() {
 
         if (!isTerminalStatus(latest.status)) {
           timer = setTimeout(poll, POLL_INTERVAL_MS);
+        } else {
+          // Finished, failed or cancelled: refresh the audit list
+          // (history below and the selector in the top bar).
+          reloadAudits();
         }
       } catch (requestError) {
         if (cancelled) return;
@@ -497,7 +762,7 @@ export default function NewAudit() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [auditId, pollAttempt]);
+  }, [auditId, pollAttempt, reloadAudits]);
 
   const selectedModules = modules.filter((module) => module.enabled);
 
@@ -521,13 +786,13 @@ export default function NewAudit() {
 
     if (currentStep === 1) {
       if (!basePath.trim() || !candidatePath.trim()) {
-        setError("Enter both the base and candidate checkpoint paths.");
+        setError("Choose both the base and the candidate model folder.");
         return false;
       }
 
       if (basePath.trim() === candidatePath.trim()) {
         setError(
-          "Base and candidate paths are identical. Select two distinct checkpoint paths."
+          "Base and candidate are the same folder. Choose two different model folders."
         );
         return false;
       }
@@ -594,6 +859,7 @@ export default function NewAudit() {
       storeAuditId(created.audit_id);
       setPollStopped(false);
       setAuditId(created.audit_id);
+      reloadAudits();
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -611,6 +877,29 @@ export default function NewAudit() {
       setPollError(requestError.message);
     } finally {
       setRecovering(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    const confirmed = window.confirm(
+      "Cancel this audit?\n\n" +
+        "It stops after the stage it is in now finishes, which can take " +
+        "a few minutes. Reports written so far are kept."
+    );
+
+    if (!confirmed) return;
+
+    setCancelling(true);
+
+    try {
+      const response = await cancelAudit(auditId);
+      setAudit(response.audit);
+      setPollAttempt((previous) => previous + 1);
+      reloadAudits();
+    } catch (requestError) {
+      setPollError(requestError.message);
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -692,6 +981,8 @@ export default function NewAudit() {
               }}
               onRecover={handleRecover}
               recovering={recovering}
+              onCancel={handleCancel}
+              cancelling={cancelling}
               onStartNew={handleStartNew}
             />
           ) : (
@@ -721,7 +1012,9 @@ export default function NewAudit() {
                   icon={Database}
                   value={basePath}
                   onChange={setBasePath}
-                  placeholder="models/base"
+                  options={models.options}
+                  modelsLoading={modelsLoading}
+                  modelsDir={models.directory}
                 />
 
                 <CheckpointCard
@@ -730,8 +1023,34 @@ export default function NewAudit() {
                   icon={ShieldCheck}
                   value={candidatePath}
                   onChange={setCandidatePath}
-                  placeholder="models/candidate"
+                  options={models.options}
+                  modelsLoading={modelsLoading}
+                  modelsDir={models.directory}
                 />
+              </div>
+
+              {models.error && (
+                <div className="new-audit-error" role="alert">
+                  <CircleAlert size={16} />
+                  <span>Could not load model folders: {models.error}</span>
+                </div>
+              )}
+
+              <div className="new-audit-model-toolbar">
+                <span>
+                  {modelsLoading
+                    ? "Loading…"
+                    : `${models.options.filter((o) => !o.disabled).length} usable model folder(s)`}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setModelsToken((value) => value + 1)}
+                  disabled={modelsLoading}
+                >
+                  <RefreshCw size={13} />
+                  Refresh list
+                </button>
               </div>
 
               <div className="new-audit-information">
@@ -743,8 +1062,8 @@ export default function NewAudit() {
                   <strong>Checkpoint comparison</strong>
                   <br />
                   ModelAudit compares the candidate against the base
-                  checkpoint. The two paths must identify distinct
-                  model locations.
+                  checkpoint. Put each model in its own folder inside
+                  the models directory, then refresh the list.
                 </p>
               </div>
             </div>
@@ -1109,7 +1428,9 @@ export default function NewAudit() {
             </div>
 
             <p>
-              {auditId
+              {auditId && isTerminalStatus(runStatus)
+                ? "This audit has stopped. Start a new audit to run another one."
+                : auditId
                 ? "The API is running this audit in the background. You can leave this page and come back; progress is restored."
                 : "The assessment is being configured. No model weights are loaded or modified until you start the audit."}
             </p>
@@ -1149,6 +1470,16 @@ export default function NewAudit() {
 
         </aside>
       </div>
+
+      <AuditHistory
+        activeAuditId={auditId}
+        onCancelled={(id) => {
+          if (id === auditId) setPollAttempt((previous) => previous + 1);
+        }}
+        onDeleted={(id) => {
+          if (id === auditId) handleStartNew();
+        }}
+      />
     </main>
   );
-}
+}

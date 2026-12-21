@@ -8869,3 +8869,317 @@ a.new-audit-back-button {
     margin-left: 56px;
   }
 }
+
+/* SIGN-IN SCREEN (only shown when the API has a password) */
+
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--parchment);
+}
+
+.auth-screen-status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 36px 34px 32px;
+  border: 1px solid var(--border);
+  background: var(--chalk);
+  color: var(--graphite);
+}
+
+.auth-mark {
+  display: inline-flex;
+  padding: 10px;
+  margin-bottom: 18px;
+  background: var(--graphite);
+  color: var(--olive);
+}
+
+.auth-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  color: var(--text-muted);
+}
+
+.auth-card h1 {
+  margin: 8px 0 8px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.auth-card p {
+  margin: 0 0 22px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.auth-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #77786a;
+}
+
+.auth-input {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 12px;
+  background: #faf8f0;
+  border: 1px solid #d5d0c3;
+  color: #85856e;
+}
+
+.auth-input:focus-within {
+  border-color: #8d965b;
+}
+
+.auth-input input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--graphite);
+  font-size: 14px;
+}
+
+.auth-card .auth-error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  background: #f1e5d9;
+  color: #955b40;
+  font-size: 12px;
+}
+
+.auth-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px 19px;
+  border: 1px solid var(--graphite);
+  background: var(--graphite);
+  color: #f5f2e9;
+  font-size: 12px;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: #46513d;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Sign-out button at the bottom of the sidebar */
+
+.sidebar-signout {
+  width: 100%;
+  margin-bottom: 10px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  justify-content: center;
+}
+
+/* NEW AUDIT: model folder drop-downs */
+
+.new-audit-model-select {
+  min-width: 0;
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--graphite);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.new-audit-model-select:disabled {
+  cursor: default;
+  color: #a5a18f;
+}
+
+.new-audit-model-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  color: #77786a;
+}
+
+.new-audit-model-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--graphite);
+  font-size: 10px;
+}
+
+.new-audit-model-toolbar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* NEW AUDIT: cancel button and cancelled stages */
+
+.new-audit-danger-button {
+  border-color: var(--sienna);
+  color: var(--risk-high);
+}
+
+.new-audit-danger-button:hover:not(:disabled) {
+  background: #f1e5d9;
+}
+
+.new-audit-run-stage.cancelled {
+  color: #8a7a6a;
+}
+
+/* NEW AUDIT: audit history */
+
+.new-audit-history {
+  margin: 28px 0 40px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  background: var(--chalk);
+}
+
+.new-audit-history-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.new-audit-history-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.new-audit-history-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: #e8e9dc;
+  color: var(--forest);
+  font-size: 11px;
+}
+
+.new-audit-history-note button {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+
+.new-audit-history-empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.new-audit-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.new-audit-history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.new-audit-history-item:last-child {
+  border-bottom: none;
+}
+
+.new-audit-history-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.new-audit-history-label strong {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.new-audit-history-tag {
+  padding: 2px 6px;
+  border: 1px solid var(--border-dark);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.8px;
+}
+
+.new-audit-history-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.new-audit-history-actions a,
+.new-audit-history-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border: 1px solid var(--border-dark);
+  background: transparent;
+  color: var(--graphite);
+  font-size: 11px;
+}
+
+.new-audit-history-actions button.danger {
+  border-color: var(--sienna);
+  color: var(--risk-high);
+}
+
+.new-audit-history-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

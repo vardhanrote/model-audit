@@ -1,5 +1,38 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+import {
+  AUTH_TOKEN_STORAGE_KEY,
+  UNAUTHORIZED_EVENT,
+  authHeaders,
+  resolveApiBaseUrl,
+  withToken,
+} from "../utils/auth";
+
+// `??` (not `||`): an empty VITE_API_BASE_URL means the API is on the
+// same origin as the page; only a missing value uses the local API.
+const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
+
+// --------------------------------------------------
+// SESSION TOKEN (only used when the API has a password)
+// --------------------------------------------------
+
+export function getAuthToken() {
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setAuthToken(token) {
+  try {
+    if (token) {
+      window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+    } else {
+      window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Storage can be unavailable (private mode).
+  }
+}
 
 async function request(endpoint, options = {}) {
   let response;
@@ -9,6 +42,7 @@ async function request(endpoint, options = {}) {
       ...options,
       headers: {
         Accept: "application/json",
+        ...authHeaders(getAuthToken()),
         ...options.headers,
       },
     });
@@ -16,6 +50,14 @@ async function request(endpoint, options = {}) {
     throw new Error(
       "Unable to connect to ModelAudit API. Ensure the backend server is running."
     );
+  }
+
+  // Signed out (wrong, expired or missing token): drop the token and
+  // let the app show the sign-in screen. Login failures are handled
+  // by the sign-in form itself.
+  if (response.status === 401 && endpoint !== "/api/auth/login") {
+    setAuthToken("");
+    window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
   }
 
   const contentType = response.headers.get("content-type") || "";
@@ -53,6 +95,43 @@ export async function getApiInfo() {
 }
 
 // --------------------------------------------------
+// SIGN IN
+// --------------------------------------------------
+
+export async function getAuthStatus() {
+  return request("/api/auth/status");
+}
+
+// Signs in and keeps the session token for later requests.
+export async function login(password) {
+  const response = await request("/api/auth/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ password }),
+  });
+
+  setAuthToken(response?.token || "");
+
+  return response;
+}
+
+export function logout() {
+  setAuthToken("");
+  window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+}
+
+// --------------------------------------------------
+// MODEL FOLDERS
+// --------------------------------------------------
+
+// Folders inside the API's models directory (MODELAUDIT_MODELS_DIR).
+export async function getModels() {
+  return request("/api/models");
+}
+
+// --------------------------------------------------
 // REPORTS
 // --------------------------------------------------
 
@@ -67,7 +146,7 @@ export async function getReport(reportName) {
 }
 
 export function getHtmlReportUrl() {
-  return `${API_BASE_URL}/api/reports/html`;
+  return withToken(`${API_BASE_URL}/api/reports/html`, getAuthToken());
 }
 
 // --------------------------------------------------
@@ -141,12 +220,31 @@ export async function getAuditStageReport(auditId, stage) {
   return response.data;
 }
 
+// Opened in a new tab, so the session token goes in the query string.
 export function getAuditHtmlReportUrl(auditId) {
-  return `${API_BASE_URL}/api/audits/${encodeURIComponent(auditId)}/reports/html`;
+  return withToken(
+    `${API_BASE_URL}/api/audits/${encodeURIComponent(auditId)}/reports/html`,
+    getAuthToken()
+  );
 }
 
 export async function recoverAudit(auditId) {
   return request(`/api/audits/${encodeURIComponent(auditId)}/recover`, {
     method: "POST",
+  });
+}
+
+// A queued audit stops at once; a running audit stops after the
+// stage it is in.
+export async function cancelAudit(auditId) {
+  return request(`/api/audits/${encodeURIComponent(auditId)}/cancel`, {
+    method: "POST",
+  });
+}
+
+// Deletes the audit's run folder. Refused (409) while it is running.
+export async function deleteAudit(auditId) {
+  return request(`/api/audits/${encodeURIComponent(auditId)}`, {
+    method: "DELETE",
   });
 }

@@ -10,6 +10,7 @@ import TriggerAnalysis from "./pages/TriggerAnalysis";
 import Reports from "./pages/Reports";
 import AuditSelector from "./components/common/AuditSelector";
 import { AuditSelectionProvider } from "./context/AuditSelectionContext";
+import AuthGate from "./components/auth/AuthGate";
 
 function AppLayout() {
   return (
@@ -77,10 +78,12 @@ function AppLayout() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuditSelectionProvider>
-        <AppLayout />
-      </AuditSelectionProvider>
-    </BrowserRouter>
+    <AuthGate>
+      <BrowserRouter>
+        <AuditSelectionProvider>
+          <AppLayout />
+        </AuditSelectionProvider>
+      </BrowserRouter>
+    </AuthGate>
   );
-}
+}

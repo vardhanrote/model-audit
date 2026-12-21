@@ -14,7 +14,10 @@ export const RUN_STAGES = [
   { key: "REPORTING", label: "Report generation", module: null, startsAt: 96 },
 ];
 
-export const TERMINAL_STATUSES = ["COMPLETED", "FAILED"];
+export const TERMINAL_STATUSES = ["COMPLETED", "FAILED", "CANCELLED"];
+
+// Statuses in which the audit still holds the API's single audit slot.
+export const IN_PROGRESS_STATUSES = ["QUEUED", "RUNNING"];
 
 export const POLL_INTERVAL_MS = 2000;
 
@@ -39,6 +42,43 @@ export function getRiskSummary(audit) {
 
 export function isTerminalStatus(status) {
   return TERMINAL_STATUSES.includes(String(status || "").toUpperCase());
+}
+
+function statusOf(audit) {
+  return String(audit?.status || "").toUpperCase();
+}
+
+// Queued or running audits can be cancelled, unless a cancel
+// was already requested.
+export function canCancel(audit) {
+  return (
+    IN_PROGRESS_STATUSES.includes(statusOf(audit)) &&
+    audit?.cancel_requested !== true
+  );
+}
+
+// A running audit that will stop after its current stage.
+export function isCancelling(audit) {
+  return statusOf(audit) === "RUNNING" && audit?.cancel_requested === true;
+}
+
+// The API refuses to delete a queued or running audit.
+export function canDelete(audit) {
+  return Boolean(audit) && !IN_PROGRESS_STATUSES.includes(statusOf(audit));
+}
+
+// Options for the model drop-downs on the New Audit page, from
+// GET /api/models. Folders that cannot be audited stay in the list,
+// disabled, with the reason, so the user sees why.
+export function buildModelOptions(response) {
+  const models = Array.isArray(response?.models) ? response.models : [];
+
+  return models.map((model) => ({
+    value: model.name,
+    label: model.usable ? model.name : `${model.name} (not usable)`,
+    disabled: model.usable !== true,
+    problem: model.usable ? null : model.problem || "Not a usable checkpoint.",
+  }));
 }
 
 // Builds the POST /api/audits body (api/schemas/audit.py) from
@@ -96,13 +136,22 @@ export function currentStageIndex(audit) {
 }
 
 // One entry per pipeline stage with a state of
-// "done", "active", "pending", "skipped" or "failed".
+// "done", "active", "pending", "skipped", "failed" or "cancelled".
 export function describeStages(audit) {
   const modules = audit?.modules || {};
   const status = String(audit?.status || "").toUpperCase();
   const completed = new Set(audit?.completed_stages || []);
   const failed = status === "FAILED";
+  const cancelled = status === "CANCELLED";
   const currentIndex = currentStageIndex(audit);
+
+  // A cancelled audit stops between stages: the stage its progress
+  // points at had finished. Cancelled while queued means progress 0,
+  // so nothing ran.
+  const lastDoneIndex =
+    cancelled && Number(audit?.progress) > 0
+      ? currentStageIndex({ progress: audit?.progress })
+      : -1;
 
   // A failed audit reports stage "FAILED", so use the last
   // known progress to find where it stopped.
@@ -117,6 +166,8 @@ export function describeStages(audit) {
       state = "skipped";
     } else if (status === "COMPLETED" || completed.has(item.module)) {
       state = "done";
+    } else if (cancelled) {
+      state = index <= lastDoneIndex ? "done" : "cancelled";
     } else if (failed) {
       if (index < failedIndex) state = "done";
       else if (index === Math.max(failedIndex, 0)) state = "failed";

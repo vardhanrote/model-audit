@@ -1,5 +1,8 @@
+import { useContext } from "react";
+
 import {
   Activity,
+  LogOut,
   PlusCircle,
   Layers,
   Network,
@@ -9,6 +12,8 @@ import {
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
+
+import { AuthContext } from "../../context/authContext";
 
 const navigation = [
   {
@@ -54,6 +59,8 @@ const navigation = [
 ];
 
 export default function Sidebar() {
+  const { authRequired, signOut } = useContext(AuthContext);
+
   return (
     <aside className="sidebar">
 
@@ -86,9 +93,22 @@ export default function Sidebar() {
       </nav>
 
       <div className="sidebar-bottom">
+        {authRequired && (
+          <button
+            type="button"
+            className="sidebar-link sidebar-signout"
+            onClick={signOut}
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut size={18} strokeWidth={1.6} />
+            <span className="sidebar-tooltip">Sign out</span>
+          </button>
+        )}
+
         <span className="sidebar-version">v0.1.0</span>
       </div>
 
     </aside>
   );
-}
+}
