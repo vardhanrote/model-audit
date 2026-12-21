@@ -52,3 +52,10 @@ class AuditProgressResponse(BaseModel):
     progress: int
     message: str
     created_at: str
+
+
+class LoginRequest(BaseModel):
+    password: str = Field(
+        default="",
+        max_length=1024,
+    )

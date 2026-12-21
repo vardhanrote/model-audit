@@ -12,8 +12,13 @@ When torch is installed, nothing here changes and the real modules load.
 """
 
 import importlib.util
+import os
 import sys
 import types
+
+
+# Tests never write to the real log file.
+os.environ["MODELAUDIT_LOG_FILE"] = "off"
 
 
 HEAVY_STAGE_MODULES = {
@@ -62,6 +67,31 @@ import pytest
 
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures" / "delta_validation"
+
+
+@pytest.fixture(autouse=True)
+def default_settings(monkeypatch):
+    """
+    Every test starts from the local defaults (no password, docs on),
+    whatever is set in the shell that runs pytest.
+    """
+
+    for name in (
+        "MODELAUDIT_PASSWORD",
+        "MODELAUDIT_ENV",
+        "MODELAUDIT_ENABLE_DOCS",
+        "MODELAUDIT_MODELS_DIR",
+        "MODELAUDIT_SESSION_HOURS",
+    ):
+        monkeypatch.delenv(name, raising=False)
+
+    from api.auth import login_throttle
+
+    login_throttle.reset()
+
+    yield
+
+    login_throttle.reset()
 
 
 @pytest.fixture

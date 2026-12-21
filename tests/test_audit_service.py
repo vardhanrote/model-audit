@@ -50,7 +50,7 @@ class FakeAuditExecutor:
         self.report_dir = report_dir
         FakeAuditExecutor.instances.append(self)
 
-    def run(self, progress_callback=None):
+    def run(self, progress_callback=None, should_cancel=None):
 
         for update in FakeAuditExecutor.updates:
             progress_callback(update)
@@ -79,6 +79,10 @@ def service(tmp_path, monkeypatch):
 
     monkeypatch.setattr(service_module, "AUDIT_RUNS_DIR", runs_dir)
     monkeypatch.setattr(service_module, "AuditExecutor", FakeAuditExecutor)
+
+    # The checkpoints fixture creates its folders in tmp_path, so that
+    # is the models directory these tests may read from.
+    monkeypatch.setenv("MODELAUDIT_MODELS_DIR", str(tmp_path))
 
     FakeAuditExecutor.error = None
     FakeAuditExecutor.updates = ()
@@ -354,7 +358,7 @@ def test_progress_updates_are_saved_while_running(
     seen = {}
     original = FakeAuditExecutor.run
 
-    def run_and_capture(self, progress_callback=None):
+    def run_and_capture(self, progress_callback=None, should_cancel=None):
         result = original(self, progress_callback)
         seen.update(service.get_audit(audit_id))
         return result

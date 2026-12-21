@@ -12,7 +12,7 @@ import json
 import pytest
 
 import api.services.audit_executor as executor_module
-from api.services.audit_executor import AuditExecutor
+from api.services.audit_executor import AuditCancelled, AuditExecutor
 
 
 # ---------------------------------------------------------
@@ -416,3 +416,64 @@ def test_pickle_weights_fail_ingestion(checkpoints, tmp_path, stages):
         executor.run()
 
     assert stages.calls == []
+
+
+# ---------------------------------------------------------
+# CANCELLATION BETWEEN STAGES
+# ---------------------------------------------------------
+
+def test_cancel_before_the_first_stage_writes_nothing(checkpoints, tmp_path, stages):
+
+    executor = make_executor(checkpoints, tmp_path, modules=ALL_MODULES)
+
+    with pytest.raises(AuditCancelled) as raised:
+        executor.run(should_cancel=lambda: True)
+
+    assert raised.value.next_stage == "INGESTION"
+    assert stages.calls == []
+    assert list((tmp_path / "run").iterdir()) == []
+
+
+def test_cancel_stops_after_the_current_stage(
+    checkpoints, tmp_path, stages, monkeypatch
+):
+
+    # Ask to cancel while the static stage runs: it finishes,
+    # and the activation stage never starts.
+    cancel = {"requested": False}
+
+    def static_then_cancel(*args, **kwargs):
+        stages.static(*args, **kwargs)
+        cancel["requested"] = True
+
+    monkeypatch.setattr(executor_module, "run_static_audit", static_then_cancel)
+
+    executor = make_executor(checkpoints, tmp_path, modules=ALL_MODULES)
+
+    with pytest.raises(AuditCancelled) as raised:
+        executor.run(should_cancel=lambda: cancel["requested"])
+
+    assert raised.value.next_stage == "ACTIVATION_ANALYSIS"
+    assert stages.calls == ["static"]
+
+    run_dir = tmp_path / "run"
+    assert (run_dir / "base_self_check.json").is_file()
+    assert (run_dir / "static_analysis.json").is_file()
+    assert not (run_dir / "final_modelaudit_report.json").exists()
+
+
+def test_cancel_is_not_wrapped_as_a_failure(checkpoints, tmp_path, stages):
+
+    executor = make_executor(checkpoints, tmp_path, modules=ALL_MODULES)
+
+    with pytest.raises(AuditCancelled):
+        executor.run(should_cancel=lambda: True)
+
+
+def test_run_without_cancel_check_still_completes(checkpoints, tmp_path, stages):
+
+    result = make_executor(checkpoints, tmp_path, modules=ALL_MODULES).run(
+        should_cancel=lambda: False
+    )
+
+    assert result["status"] == "COMPLETED"

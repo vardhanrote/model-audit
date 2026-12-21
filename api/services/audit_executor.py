@@ -13,6 +13,18 @@ from modelaudit.explainability.engine import ExplainabilityEngine
 from modelaudit.reporting.engine import ReportingEngine
 
 
+class AuditCancelled(Exception):
+    """
+    Raised between stages when the audit was asked to stop.
+    next_stage is the stage that will not run.
+    """
+
+    def __init__(self, next_stage):
+
+        super().__init__(f"Audit cancelled before {next_stage}.")
+        self.next_stage = next_stage
+
+
 class AuditExecutor:
     """
     Executes a ModelAudit assessment using the existing analysis stages.
@@ -85,6 +97,17 @@ class AuditExecutor:
                 "updated_at": datetime.now(timezone.utc).isoformat(),
             })
 
+    @staticmethod
+    def check_cancelled(should_cancel, next_stage):
+        """
+        Stages cannot be stopped halfway (they hold models in memory
+        and write report files), so cancellation is checked only here,
+        before each stage starts.
+        """
+
+        if should_cancel and should_cancel():
+            raise AuditCancelled(next_stage)
+
     def validate_configuration(self):
 
         if not self.configuration.get("generate_json", True):
@@ -106,7 +129,14 @@ class AuditExecutor:
                 "as a separate controlled experiment workflow."
             )
 
-    def run(self, progress_callback=None):
+    def run(self, progress_callback=None, should_cancel=None):
+        """
+        Runs every enabled stage in order.
+
+        should_cancel: optional function returning True when the audit
+        should stop. It is called before each stage; when it returns
+        True, AuditCancelled is raised and no further stage runs.
+        """
 
         results = {
             "status": "RUNNING",
@@ -137,6 +167,8 @@ class AuditExecutor:
             # STAGE 1: INGESTION AND INTEGRITY
             # --------------------------------------------------
 
+            self.check_cancelled(should_cancel, "INGESTION")
+
             self.update_progress(
                 progress_callback,
                 "INGESTION",
@@ -161,6 +193,8 @@ class AuditExecutor:
             # --------------------------------------------------
 
             if self.modules.get("static", True):
+
+                self.check_cancelled(should_cancel, "STATIC_ANALYSIS")
 
                 self.update_progress(
                     progress_callback,
@@ -196,6 +230,8 @@ class AuditExecutor:
 
             if self.modules.get("activation", True):
 
+                self.check_cancelled(should_cancel, "ACTIVATION_ANALYSIS")
+
                 self.update_progress(
                     progress_callback,
                     "ACTIVATION_ANALYSIS",
@@ -221,6 +257,8 @@ class AuditExecutor:
             # --------------------------------------------------
 
             if self.modules.get("behavioral", True):
+
+                self.check_cancelled(should_cancel, "BEHAVIORAL_ANALYSIS")
 
                 self.update_progress(
                     progress_callback,
@@ -248,6 +286,8 @@ class AuditExecutor:
 
             if self.modules.get("triggers", True):
 
+                self.check_cancelled(should_cancel, "TRIGGER_ANALYSIS")
+
                 self.update_progress(
                     progress_callback,
                     "TRIGGER_ANALYSIS",
@@ -271,6 +311,8 @@ class AuditExecutor:
             # --------------------------------------------------
             # STAGE 6: UNIFIED RISK ASSESSMENT
             # --------------------------------------------------
+
+            self.check_cancelled(should_cancel, "RISK_ASSESSMENT")
 
             self.update_progress(
                 progress_callback,
@@ -296,6 +338,8 @@ class AuditExecutor:
             # STAGE 7: EXPLAINABILITY
             # --------------------------------------------------
 
+            self.check_cancelled(should_cancel, "EXPLAINABILITY")
+
             self.update_progress(
                 progress_callback,
                 "EXPLAINABILITY",
@@ -316,6 +360,8 @@ class AuditExecutor:
             # --------------------------------------------------
             # STAGE 8: FINAL REPORTING
             # --------------------------------------------------
+
+            self.check_cancelled(should_cancel, "REPORTING")
 
             self.update_progress(
                 progress_callback,
@@ -373,6 +419,10 @@ class AuditExecutor:
 
             return results
 
+        except AuditCancelled:
+
+            raise
+
         except Exception as error:
 
             results.update({
@@ -383,4 +433,4 @@ class AuditExecutor:
 
             raise RuntimeError(
                 f"ModelAudit execution failed: {error}"
-            ) from error
+            ) from error

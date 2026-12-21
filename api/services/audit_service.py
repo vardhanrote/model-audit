@@ -1,5 +1,8 @@
 import json
+import logging
+import shutil
 import threading
+import time
 import uuid
 
 from concurrent.futures import ThreadPoolExecutor
@@ -8,10 +11,14 @@ from pathlib import Path
 
 from modelaudit.ingest.scan import inspect_files
 
-from api.services.audit_executor import AuditExecutor
+from api import config
+from api.logging_setup import get_logger, log_event
+from api.services.audit_executor import AuditCancelled, AuditExecutor
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+logger = get_logger("audits")
 
 AUDIT_RUNS_DIR = PROJECT_ROOT / "reports" / "audit_runs"
 
@@ -43,6 +50,16 @@ HTML_REPORT_FILENAME = "final_modelaudit_report.html"
 IN_PROGRESS_STATUSES = {"QUEUED", "RUNNING"}
 
 
+def _folder_name(path):
+
+    return Path(str(path)).name if path else None
+
+
+def _enabled_modules(modules):
+
+    return sorted(name for name, enabled in (modules or {}).items() if enabled)
+
+
 class AuditService:
 
     def __init__(self):
@@ -55,6 +72,10 @@ class AuditService:
         self.lock = threading.Lock()
         self.metadata_lock = threading.RLock()
         self.active_audit_id = None
+
+        # audit_id -> threading.Event, set when a cancel is requested.
+        # The executor checks it between stages.
+        self.cancel_events = {}
 
         AUDIT_RUNS_DIR.mkdir(
             parents=True,
@@ -145,14 +166,46 @@ class AuditService:
     # --------------------------------------------------
 
     @staticmethod
-    def validate_checkpoint(path, label):
+    def models_root():
 
-        if not path:
+        return config.models_dir().resolve()
+
+    @classmethod
+    def resolve_model_path(cls, path, label):
+        """
+        Turns a model folder name (or a path) into an absolute path and
+        refuses anything outside the models directory. Relative values
+        are taken from the models directory, so "base" means
+        <models dir>/base. Symbolic links are followed first, so a link
+        that points outside the models directory is refused too.
+        """
+
+        root = cls.models_root()
+
+        directory = Path(str(path).strip()).expanduser()
+
+        if not directory.is_absolute():
+            directory = root / directory
+
+        resolved = directory.resolve()
+
+        if resolved == root or not resolved.is_relative_to(root):
+            raise ValueError(
+                f"{label} checkpoint must be a folder inside the "
+                f"models directory ({root})."
+            )
+
+        return resolved
+
+    @classmethod
+    def validate_checkpoint(cls, path, label):
+
+        if not path or not str(path).strip():
             raise ValueError(
                 f"{label} checkpoint path is required."
             )
 
-        directory = Path(path).expanduser()
+        directory = cls.resolve_model_path(path, label)
 
         if not directory.exists():
             raise ValueError(
@@ -163,8 +216,6 @@ class AuditService:
             raise ValueError(
                 f"{label} checkpoint path must be a directory."
             )
-
-        directory = directory.resolve()
 
         scan = inspect_files(directory)
 
@@ -193,6 +244,52 @@ class AuditService:
             "path": str(directory),
             "safetensors_files": safetensors_files,
             "file_scan": scan,
+        }
+
+    def list_models(self):
+        """
+        The model folders the New Audit page can offer: every folder
+        directly inside the models directory, with whether it can be
+        audited and, if not, why.
+        """
+
+        root = self.models_root()
+
+        models = []
+
+        if root.is_dir():
+
+            for child in sorted(
+                root.iterdir(),
+                key=lambda item: item.name.lower(),
+            ):
+
+                if child.name.startswith(".") or not child.is_dir():
+                    continue
+
+                try:
+                    checkpoint = self.validate_checkpoint(child.name, "Model")
+                except ValueError as exc:
+                    models.append({
+                        "name": child.name,
+                        "usable": False,
+                        "problem": str(exc),
+                        "safetensors_files": [],
+                    })
+                    continue
+
+                models.append({
+                    "name": child.name,
+                    "usable": True,
+                    "problem": None,
+                    "safetensors_files": checkpoint["safetensors_files"],
+                })
+
+        return {
+            "models_dir": str(root),
+            "exists": root.is_dir(),
+            "models": models,
+            "count": len(models),
         }
 
     def validate_audit_request(
@@ -306,16 +403,35 @@ class AuditService:
         configuration=None,
     ):
 
-        validated = self.validate_audit_request(
-            base_path,
-            candidate_path,
-            modules,
-            configuration,
-        )
+        try:
+
+            validated = self.validate_audit_request(
+                base_path,
+                candidate_path,
+                modules,
+                configuration,
+            )
+
+        except ValueError as exc:
+
+            log_event(
+                logger,
+                "audit.rejected",
+                level=logging.WARNING,
+                reason=str(exc),
+            )
+            raise
 
         with self.lock:
 
             if self.active_audit_id is not None:
+                log_event(
+                    logger,
+                    "audit.rejected",
+                    level=logging.WARNING,
+                    reason="another audit is running",
+                    active_audit_id=self.active_audit_id,
+                )
                 raise RuntimeError(
                     "Another audit is currently running. "
                     "Wait for it to finish before starting a new audit."
@@ -353,6 +469,7 @@ class AuditService:
             )
 
             self.active_audit_id = audit_id
+            self.cancel_events[audit_id] = threading.Event()
 
             try:
                 self.executor.submit(
@@ -362,10 +479,28 @@ class AuditService:
                 )
             except Exception:
                 self.active_audit_id = None
+                self.cancel_events.pop(audit_id, None)
                 metadata["status"] = "FAILED"
                 metadata["error"] = "Unable to queue audit execution."
                 self.write_metadata(audit_id, metadata)
+                log_event(
+                    logger,
+                    "audit.failed",
+                    level=logging.ERROR,
+                    audit_id=audit_id,
+                    error=metadata["error"],
+                )
                 raise
+
+        log_event(
+            logger,
+            "audit.submitted",
+            audit_id=audit_id,
+            name=audit_name,
+            base=_folder_name(metadata["base_path"]),
+            candidate=_folder_name(metadata["candidate_path"]),
+            modules=_enabled_modules(metadata["modules"]),
+        )
 
         return metadata
 
@@ -382,6 +517,8 @@ class AuditService:
             # an already completed or failed audit.
             if metadata.get("status") != "RUNNING":
                 return
+
+            previous_stage = metadata.get("stage")
 
             metadata.update({
 
@@ -412,26 +549,50 @@ class AuditService:
                 metadata,
             )
 
+        if metadata.get("stage") != previous_stage:
+            log_event(
+                logger,
+                "audit.stage",
+                audit_id=audit_id,
+                stage=metadata.get("stage"),
+                progress=metadata.get("progress"),
+            )
+
     def _execute_audit(self, audit_id, validated):
 
-        metadata = self.read_metadata(audit_id)
+        cancel_event = self.cancel_events.get(audit_id) or threading.Event()
 
-        if metadata is None:
-            with self.lock:
-                self.active_audit_id = None
-            return
+        with self.metadata_lock:
 
-        metadata.update({
-            "status": "RUNNING",
-            "stage": "INITIALIZING",
-            "message": "Initializing audit execution.",
-            "started_at": self.timestamp(),
-        })
+            metadata = self.read_metadata(audit_id)
 
-        self.write_metadata(
-            audit_id,
-            metadata,
-        )
+            # Missing, or cancelled while it waited in the queue.
+            if (
+                metadata is None
+                or metadata.get("status") != "QUEUED"
+                or cancel_event.is_set()
+            ):
+                with self.lock:
+                    if self.active_audit_id == audit_id:
+                        self.active_audit_id = None
+                    self.cancel_events.pop(audit_id, None)
+                return
+
+            metadata.update({
+                "status": "RUNNING",
+                "stage": "INITIALIZING",
+                "message": "Initializing audit execution.",
+                "started_at": self.timestamp(),
+            })
+
+            self.write_metadata(
+                audit_id,
+                metadata,
+            )
+
+        log_event(logger, "audit.started", audit_id=audit_id)
+
+        started = time.monotonic()
 
         try:
 
@@ -449,7 +610,8 @@ class AuditService:
                 progress_callback=lambda update: self._update_progress(
                     audit_id,
                     update,
-                )
+                ),
+                should_cancel=cancel_event.is_set,
             )
 
             metadata = self.read_metadata(audit_id) or metadata
@@ -471,9 +633,54 @@ class AuditService:
                 metadata,
             )
 
+            risk = result.get("risk_assessment") or {}
+
+            log_event(
+                logger,
+                "audit.completed",
+                audit_id=audit_id,
+                duration_s=round(time.monotonic() - started, 1),
+                risk_score=risk.get("overall_score"),
+                classification=risk.get("classification"),
+                skipped=result.get("skipped_stages", []),
+            )
+
+        except AuditCancelled as cancelled:
+
+            with self.metadata_lock:
+
+                metadata = self.read_metadata(audit_id) or metadata
+
+                metadata.update({
+                    "status": "CANCELLED",
+                    "stage": "CANCELLED",
+                    "message": (
+                        "Audit cancelled before the "
+                        f"{cancelled.next_stage.replace('_', ' ').lower()} "
+                        "stage."
+                    ),
+                    "cancelled_at": self.timestamp(),
+                    "cancel_requested": True,
+                    "error": None,
+                })
+
+                self.write_metadata(
+                    audit_id,
+                    metadata,
+                )
+
+            log_event(
+                logger,
+                "audit.cancelled",
+                audit_id=audit_id,
+                before_stage=cancelled.next_stage,
+                duration_s=round(time.monotonic() - started, 1),
+            )
+
         except Exception as error:
 
             metadata = self.read_metadata(audit_id) or metadata
+            failed_stage = metadata.get("stage")
 
             metadata.update({
                 "status": "FAILED",
@@ -488,11 +695,24 @@ class AuditService:
                 metadata,
             )
 
+            log_event(
+                logger,
+                "audit.failed",
+                level=logging.ERROR,
+                exc_info=error,
+                audit_id=audit_id,
+                stage=failed_stage,
+                progress=metadata.get("progress"),
+                error=str(error),
+                duration_s=round(time.monotonic() - started, 1),
+            )
+
         finally:
 
             with self.lock:
                 if self.active_audit_id == audit_id:
                     self.active_audit_id = None
+                self.cancel_events.pop(audit_id, None)
 
     # --------------------------------------------------
     # AUDIT RETRIEVAL
@@ -559,6 +779,146 @@ class AuditService:
         return json.loads(
             report_path.read_text(encoding="utf-8")
         )
+
+    # --------------------------------------------------
+    # CANCEL AND DELETE
+    # --------------------------------------------------
+
+    def cancel_audit(self, audit_id):
+        """
+        Stops a queued or running audit.
+
+        A queued audit is cancelled at once. A running audit finishes
+        the stage it is in (stages cannot be interrupted safely while
+        they hold a model in memory) and stops before the next one;
+        until then it stays RUNNING with cancel_requested set.
+        """
+
+        self.get_audit(audit_id)
+
+        with self.lock, self.metadata_lock:
+
+            metadata = self.read_metadata(audit_id)
+
+            if metadata is None:
+                raise FileNotFoundError(
+                    f"Audit '{audit_id}' was not found."
+                )
+
+            status = metadata.get("status")
+
+            if status not in IN_PROGRESS_STATUSES:
+                raise ValueError(
+                    f"Only queued or running audits can be cancelled. "
+                    f"This audit is {str(status).lower()}."
+                )
+
+            event = self.cancel_events.get(audit_id)
+
+            if event is not None:
+                event.set()
+
+            owned_here = audit_id == self.active_audit_id
+
+            if status == "QUEUED" or not owned_here:
+
+                # Not started yet, or left over from an earlier server
+                # process with no worker behind it: stop it right away.
+                metadata.update({
+                    "status": "CANCELLED",
+                    "stage": "CANCELLED",
+                    "message": "Audit cancelled before it started."
+                    if status == "QUEUED"
+                    else "Audit cancelled.",
+                    "cancel_requested": True,
+                    "cancelled_at": self.timestamp(),
+                })
+
+                if not owned_here:
+                    self.cancel_events.pop(audit_id, None)
+
+            else:
+
+                metadata.update({
+                    "cancel_requested": True,
+                    "message": (
+                        "Cancelling: the audit stops after the "
+                        "current stage finishes."
+                    ),
+                })
+
+            self.write_metadata(audit_id, metadata)
+
+        log_event(
+            logger,
+            "audit.cancel_requested",
+            audit_id=audit_id,
+            status=status,
+            stage=metadata.get("stage"),
+        )
+
+        return metadata
+
+    def delete_audit(self, audit_id):
+        """
+        Removes an audit's run folder (metadata and every report).
+        Queued or running audits must be cancelled first.
+        """
+
+        self.get_audit(audit_id)
+
+        with self.lock, self.metadata_lock:
+
+            metadata = self.read_metadata(audit_id) or {}
+
+            if (
+                audit_id == self.active_audit_id
+                or metadata.get("status") in IN_PROGRESS_STATUSES
+            ):
+                raise RuntimeError(
+                    "This audit is still queued or running. "
+                    "Cancel it and wait for it to stop before deleting it."
+                )
+
+            runs_root = Path(AUDIT_RUNS_DIR).resolve()
+            directory = self.audit_directory(audit_id).resolve()
+
+            # The id is a validated UUID, so this always holds;
+            # checked anyway because rmtree cannot be undone.
+            if directory.parent != runs_root:
+                raise FileNotFoundError(
+                    f"Audit '{audit_id}' was not found."
+                )
+
+            try:
+                shutil.rmtree(directory)
+            except OSError as exc:
+                log_event(
+                    logger,
+                    "audit.delete_failed",
+                    level=logging.ERROR,
+                    audit_id=audit_id,
+                    error=str(exc),
+                )
+                raise OSError(
+                    "Could not delete every file of this audit. "
+                    "Close any open report files and try again."
+                ) from exc
+
+            self.cancel_events.pop(audit_id, None)
+
+        log_event(
+            logger,
+            "audit.deleted",
+            audit_id=audit_id,
+            name=metadata.get("audit_name"),
+            status=metadata.get("status"),
+        )
+
+        return {
+            "audit_id": audit_id,
+            "audit_name": metadata.get("audit_name"),
+        }
 
     # --------------------------------------------------
     # PER-AUDIT STAGE REPORTS
@@ -677,6 +1037,25 @@ class AuditService:
                 if not self.is_valid_audit_id(audit_id):
                     continue
 
+                if metadata.get("cancel_requested"):
+
+                    # It was being cancelled anyway.
+                    metadata.update({
+                        "status": "CANCELLED",
+                        "stage": "CANCELLED",
+                        "message": "Audit cancelled (the server restarted).",
+                        "cancelled_at": self.timestamp(),
+                    })
+
+                    self.write_metadata(audit_id, metadata)
+
+                    interrupted.append({
+                        "audit_id": audit_id,
+                        "recoverable": False,
+                    })
+
+                    continue
+
                 recoverable = self.has_recoverable_reports(audit_id)
 
                 metadata.update({
@@ -705,6 +1084,14 @@ class AuditService:
                     "audit_id": audit_id,
                     "recoverable": recoverable,
                 })
+
+        for item in interrupted:
+            log_event(
+                logger,
+                "audit.interrupted",
+                level=logging.WARNING,
+                **item,
+            )
 
         return interrupted
 
@@ -906,6 +1293,8 @@ class AuditService:
             audit_id,
             metadata,
         )
+
+        log_event(logger, "audit.recovered", audit_id=audit_id)
 
         return metadata
 

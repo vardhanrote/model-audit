@@ -53,6 +53,7 @@ desktop.ini
 
 # Temporary files
 *.log
+logs/
 *.tmp
 .cache/
 

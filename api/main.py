@@ -1,9 +1,15 @@
+import logging
+import time
+
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+
+from api import auth, config
+from api.logging_setup import get_logger, log_event, setup_logging
 
 from api.services.report_service import (
     get_report_availability,
@@ -16,15 +22,32 @@ from api.services.audit_service import audit_service
 from api.schemas.audit import (
     AuditCreateRequest,
     AuditValidationRequest,
+    LoginRequest,
 )
 
 
 APP_NAME = "ModelAudit API"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
+
+request_logger = get_logger("requests")
+auth_logger = get_logger("auth")
+
+router = APIRouter()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+
+    log_event(
+        get_logger(),
+        "server.started",
+        version=APP_VERSION,
+        environment=config.app_environment(),
+        password_required=config.auth_enabled(),
+        docs_enabled=config.docs_enabled(),
+        models_dir=str(config.models_dir()),
+        log_file=str(config.log_file()) if config.log_file() else "off",
+    )
 
     # Audits left QUEUED/RUNNING by a previous server process have
     # no worker thread anymore; mark them failed (and recoverable
@@ -34,48 +57,82 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(
-    title=APP_NAME,
-    description=(
-        "Local API for the ModelAudit model supply-chain "
-        "auditing and evidence analysis platform."
-    ),
-    version=APP_VERSION,
-    lifespan=lifespan,
-)
+async def auth_and_request_log(request: Request, call_next):
+    """
+    Checks the session token when a password is configured, then logs
+    the request. Successful GET requests are logged at DEBUG level
+    because the UI polls audit status every two seconds; everything
+    else is logged at INFO (WARNING for 4xx, ERROR for 5xx).
+    """
 
+    started = time.perf_counter()
 
-ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-]
+    if auth.requires_token(request) and not auth.verify_token(
+        auth.token_from_request(request)
+    ):
+        response = JSONResponse(
+            status_code=401,
+            content={"detail": "Sign in required."},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
 
+    else:
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
-)
+        try:
+            response = await call_next(request)
+        except Exception as error:
+            log_event(
+                request_logger,
+                "request.error",
+                level=logging.ERROR,
+                exc_info=error,
+                method=request.method,
+                path=request.url.path,
+            )
+            raise
+
+    status = response.status_code
+
+    if status >= 500:
+        level = logging.ERROR
+    elif status >= 400:
+        level = logging.WARNING
+    elif request.method in ("GET", "HEAD", "OPTIONS"):
+        level = logging.DEBUG
+    else:
+        level = logging.INFO
+
+    # Only the path is logged: the query string can hold a token.
+    log_event(
+        request_logger,
+        "request",
+        level=level,
+        method=request.method,
+        path=request.url.path,
+        status=status,
+        duration_ms=round((time.perf_counter() - started) * 1000, 1),
+        client=request.client.host if request.client else None,
+    )
+
+    return response
 
 
 # --------------------------------------------------
 # GENERAL ENDPOINTS
 # --------------------------------------------------
 
-@app.get("/")
+@router.get("/")
 async def root():
 
     return {
         "application": APP_NAME,
         "version": APP_VERSION,
         "message": "ModelAudit API is running.",
-        "documentation": "/docs",
+        "documentation": "/docs" if config.docs_enabled() else None,
     }
 
 
-@app.get("/api/health")
+@router.get("/api/health")
 async def health_check():
 
     return {
@@ -83,12 +140,89 @@ async def health_check():
         "application": APP_NAME,
         "version": APP_VERSION,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "environment": "local",
+        "environment": config.app_environment(),
         "engine": "ModelAudit",
+        "auth_required": config.auth_enabled(),
     }
 
 
-@app.get("/api/info")
+# --------------------------------------------------
+# SIGN IN (only used when MODELAUDIT_PASSWORD is set)
+# --------------------------------------------------
+
+@router.get("/api/auth/status")
+async def auth_status_endpoint(request: Request):
+
+    required = config.auth_enabled()
+
+    return {
+        "auth_required": required,
+        "authenticated": (
+            not required
+            or auth.verify_token(auth.token_from_request(request))
+        ),
+    }
+
+
+@router.post("/api/auth/login")
+async def login_endpoint(request: Request, body: LoginRequest):
+
+    if not config.auth_enabled():
+        return {
+            "auth_required": False,
+            "token": None,
+            "expires_at": None,
+        }
+
+    client = request.client.host if request.client else "unknown"
+
+    wait = auth.login_throttle.retry_after(client)
+
+    if wait:
+        log_event(
+            auth_logger,
+            "auth.login_throttled",
+            level=logging.WARNING,
+            client=client,
+        )
+        raise HTTPException(
+            status_code=429,
+            detail=(
+                "Too many failed sign-in attempts. "
+                f"Try again in {wait} seconds."
+            ),
+            headers={"Retry-After": str(wait)},
+        )
+
+    if not auth.check_password(body.password):
+        auth.login_throttle.record_failure(client)
+        log_event(
+            auth_logger,
+            "auth.login_failed",
+            level=logging.WARNING,
+            client=client,
+        )
+        raise HTTPException(
+            status_code=401,
+            detail="Incorrect password.",
+        )
+
+    auth.login_throttle.reset(client)
+
+    token, expires = auth.create_token()
+
+    log_event(auth_logger, "auth.login", client=client)
+
+    return {
+        "auth_required": True,
+        "token": token,
+        "expires_at": datetime.fromtimestamp(
+            expires, timezone.utc
+        ).isoformat(),
+    }
+
+
+@router.get("/api/info")
 async def api_information():
 
     return {
@@ -110,21 +244,31 @@ async def api_information():
             "Evidence reporting",
             "Background audit execution",
         ],
-        "documentation": "/docs",
+        "documentation": "/docs" if config.docs_enabled() else None,
     }
+
+
+# --------------------------------------------------
+# MODEL FOLDERS
+# --------------------------------------------------
+
+@router.get("/api/models")
+async def list_models_endpoint():
+
+    return audit_service.list_models()
 
 
 # --------------------------------------------------
 # EXISTING REPORT ENDPOINTS
 # --------------------------------------------------
 
-@app.get("/api/reports")
+@router.get("/api/reports")
 async def reports_endpoint():
 
     return get_report_availability()
 
 
-@app.get("/api/reports/html")
+@router.get("/api/reports/html")
 async def html_report_endpoint():
 
     try:
@@ -145,7 +289,7 @@ async def html_report_endpoint():
         )
 
 
-@app.get("/api/reports/{report_name}")
+@router.get("/api/reports/{report_name}")
 async def individual_report_endpoint(report_name: str):
 
     try:
@@ -184,7 +328,7 @@ async def individual_report_endpoint(report_name: str):
 # AUDIT VALIDATION
 # --------------------------------------------------
 
-@app.post("/api/audits/validate")
+@router.post("/api/audits/validate")
 async def validate_audit_endpoint(
     request: AuditValidationRequest,
 ):
@@ -217,7 +361,7 @@ async def validate_audit_endpoint(
 # START AUDIT
 # --------------------------------------------------
 
-@app.post("/api/audits", status_code=202)
+@router.post("/api/audits", status_code=202)
 async def create_audit_endpoint(
     request: AuditCreateRequest,
 ):
@@ -257,7 +401,7 @@ async def create_audit_endpoint(
 # LIST AUDITS
 # --------------------------------------------------
 
-@app.get("/api/audits")
+@router.get("/api/audits")
 async def list_audits_endpoint():
 
     return {
@@ -270,7 +414,7 @@ async def list_audits_endpoint():
 # AUDIT STATUS
 # --------------------------------------------------
 
-@app.get("/api/audits/{audit_id}")
+@router.get("/api/audits/{audit_id}")
 async def get_audit_endpoint(audit_id: str):
 
     try:
@@ -289,7 +433,7 @@ async def get_audit_endpoint(audit_id: str):
 # AUDIT RESULTS
 # --------------------------------------------------
 
-@app.get("/api/audits/{audit_id}/results")
+@router.get("/api/audits/{audit_id}/results")
 async def get_audit_results_endpoint(audit_id: str):
 
     try:
@@ -319,7 +463,7 @@ async def get_audit_results_endpoint(audit_id: str):
 # PER-AUDIT STAGE REPORTS
 # --------------------------------------------------
 
-@app.get("/api/audits/{audit_id}/reports")
+@router.get("/api/audits/{audit_id}/reports")
 async def list_audit_reports_endpoint(audit_id: str):
 
     try:
@@ -334,7 +478,7 @@ async def list_audit_reports_endpoint(audit_id: str):
         )
 
 
-@app.get("/api/audits/{audit_id}/reports/html")
+@router.get("/api/audits/{audit_id}/reports/html")
 async def audit_html_report_endpoint(audit_id: str):
 
     try:
@@ -356,7 +500,7 @@ async def audit_html_report_endpoint(audit_id: str):
         )
 
 
-@app.get("/api/audits/{audit_id}/reports/{stage}")
+@router.get("/api/audits/{audit_id}/reports/{stage}")
 async def audit_stage_report_endpoint(audit_id: str, stage: str):
 
     try:
@@ -394,7 +538,7 @@ async def audit_stage_report_endpoint(audit_id: str, stage: str):
 # FAILED AUDIT RECOVERY
 # --------------------------------------------------
 
-@app.post("/api/audits/{audit_id}/recover")
+@router.post("/api/audits/{audit_id}/recover")
 async def recover_audit_endpoint(audit_id: str):
 
     try:
@@ -424,3 +568,124 @@ async def recover_audit_endpoint(audit_id: str):
             status_code=409,
             detail=str(exc),
         )
+
+
+# --------------------------------------------------
+# CANCEL AND DELETE
+# --------------------------------------------------
+
+@router.post("/api/audits/{audit_id}/cancel")
+async def cancel_audit_endpoint(audit_id: str):
+
+    try:
+
+        audit = audit_service.cancel_audit(audit_id)
+
+    except FileNotFoundError as exc:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        )
+
+    except ValueError as exc:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        )
+
+    cancelled = audit.get("status") == "CANCELLED"
+
+    return {
+        "status": "cancelled" if cancelled else "cancelling",
+        "message": (
+            "Audit cancelled."
+            if cancelled
+            else "The audit stops after the current stage finishes."
+        ),
+        "audit": audit,
+    }
+
+
+@router.delete("/api/audits/{audit_id}")
+async def delete_audit_endpoint(audit_id: str):
+
+    try:
+
+        deleted = audit_service.delete_audit(audit_id)
+
+    except FileNotFoundError as exc:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        )
+
+    except RuntimeError as exc:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        )
+
+    except OSError as exc:
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(exc),
+        )
+
+    return {
+        "status": "deleted",
+        "message": "Audit and its reports were deleted.",
+        **deleted,
+    }
+
+
+# --------------------------------------------------
+# APPLICATION
+# --------------------------------------------------
+
+def create_app():
+    """
+    Builds the FastAPI app from the current environment. Settings
+    that shape the app itself (docs pages, CORS origins, logging) are
+    read here, so a change needs a server restart.
+    """
+
+    setup_logging()
+
+    docs = config.docs_enabled()
+
+    application = FastAPI(
+        title=APP_NAME,
+        description=(
+            "Local API for the ModelAudit model supply-chain "
+            "auditing and evidence analysis platform."
+        ),
+        version=APP_VERSION,
+        lifespan=lifespan,
+        docs_url="/docs" if docs else None,
+        redoc_url="/redoc" if docs else None,
+        openapi_url="/openapi.json" if docs else None,
+    )
+
+    application.include_router(router)
+
+    application.middleware("http")(auth_and_request_log)
+
+    # Added last so it runs first: CORS headers are set even on
+    # 401 responses, and preflight requests never reach the auth check.
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=config.cors_origins(),
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["*"],
+    )
+
+    return application
+
+
+app = create_app()
