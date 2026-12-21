@@ -1,25 +1,72 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 
 import {
   ArrowLeft,
   ArrowRight,
   Check,
+  CircleAlert,
+  CircleX,
   CheckCircle2,
   Circle,
   Database,
+  ExternalLink,
   FileSearch,
   Fingerprint,
   FlaskConical,
   FolderOpen,
   Layers3,
+  LoaderCircle,
   LockKeyhole,
   Network,
+  Play,
+  RotateCcw,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   X,
 } from "lucide-react";
+
+import {
+  createAudit,
+  getAudit,
+  getAuditHtmlReportUrl,
+  recoverAudit,
+  validateAudit,
+} from "../services/api";
+
+import {
+  ACTIVE_AUDIT_STORAGE_KEY,
+  POLL_INTERVAL_MS,
+  RUN_STAGES,
+  buildAuditPayload,
+  describeStages,
+  isTerminalStatus,
+} from "../utils/auditRun";
+
+// Polling stops after this many failed status requests in a row.
+const MAX_POLL_FAILURES = 5;
+
+function readStoredAuditId() {
+  try {
+    return window.localStorage.getItem(ACTIVE_AUDIT_STORAGE_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+function storeAuditId(auditId) {
+  try {
+    if (auditId) {
+      window.localStorage.setItem(ACTIVE_AUDIT_STORAGE_KEY, auditId);
+    } else {
+      window.localStorage.removeItem(ACTIVE_AUDIT_STORAGE_KEY);
+    }
+  } catch {
+    // Storage can be unavailable (private mode); polling still works.
+  }
+}
 
 const initialModules = [
   {
@@ -28,6 +75,7 @@ const initialModules = [
     description: "Tensor compatibility, missing weights and structural differences.",
     icon: Fingerprint,
     recommended: true,
+    required: true,
   },
   {
     id: "static",
@@ -145,8 +193,8 @@ function CheckpointCard({
       <div className="new-audit-path-hint">
         <LockKeyhole size={13} />
         <span>
-          Local filesystem path. Backend validation will be performed
-          when the audit API is connected.
+          Path on the machine running the ModelAudit API. It is
+          checked by the backend when you continue.
         </span>
       </div>
     </div>
@@ -158,20 +206,208 @@ function ConfigurationOption({
   description,
   value,
   onChange,
+  lockedNote,
 }) {
   return (
-    <label className="new-audit-option">
+    <label
+      className={`new-audit-option ${lockedNote ? "locked" : ""}`}
+    >
       <div>
         <strong>{title}</strong>
         <p>{description}</p>
+        {lockedNote && (
+          <p className="new-audit-option-note">{lockedNote}</p>
+        )}
       </div>
 
       <input
         type="checkbox"
         checked={value}
+        disabled={Boolean(lockedNote)}
         onChange={(event) => onChange(event.target.checked)}
       />
     </label>
+  );
+}
+
+const STAGE_STATE_LABELS = {
+  done: "DONE",
+  active: "RUNNING",
+  pending: "PENDING",
+  skipped: "SKIPPED",
+  failed: "FAILED",
+};
+
+function AuditRunPanel({
+  audit,
+  pollError,
+  pollStopped,
+  onResumePolling,
+  onRecover,
+  recovering,
+  onStartNew,
+}) {
+  const status = String(audit?.status || "QUEUED").toUpperCase();
+  const progress = Math.max(0, Math.min(100, Number(audit?.progress) || 0));
+  const stages = describeStages(audit);
+  const completed = status === "COMPLETED";
+  const failed = status === "FAILED";
+  const htmlEnabled = audit?.configuration?.generate_html !== false;
+
+  return (
+    <div className="new-audit-panel">
+      <div className="new-audit-panel-heading">
+        <span className="new-audit-eyebrow">
+          AUDIT EXECUTION · {status}
+        </span>
+
+        <h2>
+          {completed
+            ? "Audit complete."
+            : failed
+              ? "Audit failed."
+              : "Audit in progress."}
+        </h2>
+
+        <p>
+          {audit?.audit_name || "ModelAudit Assessment"}
+          {audit?.audit_id && (
+            <>
+              {" "}
+              <span className="new-audit-run-id">· {audit.audit_id}</span>
+            </>
+          )}
+        </p>
+      </div>
+
+      <div className="new-audit-run-progress" aria-label="Audit progress">
+        <div className="new-audit-run-progress-header">
+          <span>{audit?.message || "Waiting for the audit to start."}</span>
+          <strong>{progress}%</strong>
+        </div>
+
+        <div
+          className={`new-audit-run-bar ${failed ? "failed" : ""}`}
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+        >
+          <div style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+
+      <div className="new-audit-run-stages">
+        {stages.map((stage) => (
+          <div
+            className={`new-audit-run-stage ${stage.state}`}
+            key={stage.key}
+          >
+            <span className="new-audit-run-stage-icon">
+              {stage.state === "done" && <CheckCircle2 size={16} />}
+              {stage.state === "active" && (
+                <LoaderCircle size={16} className="new-audit-spin" />
+              )}
+              {stage.state === "failed" && <CircleX size={16} />}
+              {(stage.state === "pending" || stage.state === "skipped") && (
+                <Circle size={16} />
+              )}
+            </span>
+
+            <span className="new-audit-run-stage-label">{stage.label}</span>
+
+            <span className="new-audit-run-stage-state">
+              {STAGE_STATE_LABELS[stage.state]}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {failed && (
+        <div className="new-audit-error">
+          <CircleAlert size={16} />
+          <span>
+            {audit?.error || audit?.message || "The audit failed."}
+          </span>
+        </div>
+      )}
+
+      {pollError && (
+        <div className="new-audit-error">
+          <CircleAlert size={16} />
+          <span>
+            {pollStopped
+              ? `Stopped checking audit status: ${pollError}`
+              : `Could not refresh audit status, retrying: ${pollError}`}
+          </span>
+          {pollStopped && (
+            <button type="button" onClick={onResumePolling}>
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+
+      {completed && (
+        <div className="new-audit-run-result">
+          <div className="new-audit-review-heading">
+            <ShieldCheck size={19} />
+            <span>RESULT</span>
+          </div>
+
+          {audit?.result?.overall_score !== undefined && (
+            <p>
+              Overall risk score{" "}
+              <strong>{audit.result.overall_score}</strong>
+              {audit.result.classification && (
+                <> · {audit.result.classification}</>
+              )}
+            </p>
+          )}
+
+          <div className="new-audit-run-links">
+            {htmlEnabled && (
+              <a
+                className="new-audit-next-button"
+                href={getAuditHtmlReportUrl(audit.audit_id)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <ExternalLink size={16} />
+                Open HTML report
+              </a>
+            )}
+
+            <Link className="new-audit-back-button" to="/reports">
+              Go to Reports
+            </Link>
+          </div>
+        </div>
+      )}
+
+      <div className="new-audit-navigation">
+        <button
+          className="new-audit-back-button"
+          type="button"
+          onClick={onStartNew}
+        >
+          <ArrowLeft size={16} />
+          {isTerminalStatus(status) ? "Start a new audit" : "Leave this audit"}
+        </button>
+
+        {failed && audit?.recoverable && (
+          <button
+            className="new-audit-next-button"
+            type="button"
+            onClick={onRecover}
+            disabled={recovering}
+          >
+            <RotateCcw size={16} />
+            {recovering ? "Recovering…" : "Recover from saved reports"}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -198,6 +434,60 @@ export default function NewAudit() {
   const [auditName, setAuditName] = useState("");
   const [error, setError] = useState("");
 
+  const [validating, setValidating] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [auditId, setAuditId] = useState(readStoredAuditId);
+  const [audit, setAudit] = useState(null);
+  const [pollError, setPollError] = useState("");
+  const [pollStopped, setPollStopped] = useState(false);
+  const [pollAttempt, setPollAttempt] = useState(0);
+  const [recovering, setRecovering] = useState(false);
+  const failuresRef = useRef(0);
+
+  // Follow the audit until it completes or fails.
+  useEffect(() => {
+    if (!auditId) return undefined;
+
+    let cancelled = false;
+    let timer;
+
+    const poll = async () => {
+      try {
+        const latest = await getAudit(auditId);
+        if (cancelled) return;
+
+        failuresRef.current = 0;
+        setAudit(latest);
+        setPollError("");
+
+        if (!isTerminalStatus(latest.status)) {
+          timer = setTimeout(poll, POLL_INTERVAL_MS);
+        }
+      } catch (requestError) {
+        if (cancelled) return;
+
+        failuresRef.current += 1;
+        setPollError(requestError.message);
+
+        if (failuresRef.current >= MAX_POLL_FAILURES) {
+          setPollStopped(true);
+        } else {
+          timer = setTimeout(poll, POLL_INTERVAL_MS);
+        }
+      }
+    };
+
+    failuresRef.current = 0;
+    setPollStopped(false);
+    poll();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [auditId, pollAttempt]);
+
   const selectedModules = modules.filter((module) => module.enabled);
 
   const updateModule = (id, enabled) => {
@@ -215,7 +505,7 @@ export default function NewAudit() {
     }));
   };
 
-  const validateStep = () => {
+  const validateStep = async () => {
     setError("");
 
     if (currentStep === 1) {
@@ -229,6 +519,21 @@ export default function NewAudit() {
           "Base and candidate paths are identical. Select two distinct checkpoint paths."
         );
         return false;
+      }
+
+      // Ask the backend whether both paths hold usable checkpoints.
+      setValidating(true);
+
+      try {
+        await validateAudit({
+          base_path: basePath.trim(),
+          candidate_path: candidatePath.trim(),
+        });
+      } catch (requestError) {
+        setError(requestError.message);
+        return false;
+      } finally {
+        setValidating(false);
       }
     }
 
@@ -245,8 +550,8 @@ export default function NewAudit() {
     return true;
   };
 
-  const nextStep = () => {
-    if (!validateStep()) return;
+  const nextStep = async () => {
+    if (!(await validateStep())) return;
 
     setCurrentStep((previous) => Math.min(previous + 1, 4));
     setError("");
@@ -257,11 +562,60 @@ export default function NewAudit() {
     setError("");
   };
 
-  const handleConfigurationReady = () => {
-    setError(
-      "Configuration saved in this interface only. Audit execution will be enabled after backend integration."
-    );
+  const handleStartAudit = async () => {
+    setError("");
+    setSubmitting(true);
+
+    try {
+      const response = await createAudit(
+        buildAuditPayload({
+          auditName,
+          basePath,
+          candidatePath,
+          modules,
+          configuration,
+        })
+      );
+
+      const created = response.audit;
+      setAudit(created);
+      setPollError("");
+      storeAuditId(created.audit_id);
+      setAuditId(created.audit_id);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  const handleRecover = async () => {
+    setRecovering(true);
+
+    try {
+      await recoverAudit(auditId);
+      setPollAttempt((previous) => previous + 1);
+    } catch (requestError) {
+      setPollError(requestError.message);
+    } finally {
+      setRecovering(false);
+    }
+  };
+
+  const handleStartNew = () => {
+    storeAuditId("");
+    setAuditId("");
+    setAudit(null);
+    setPollError("");
+    setPollStopped(false);
+    setCurrentStep(1);
+    setError("");
+  };
+
+  const runStatus = auditId
+    ? String(audit?.status || "QUEUED").toUpperCase()
+    : "";
+  const runStages = auditId ? describeStages(audit) : null;
 
   return (
     <main className="new-audit-page">
@@ -296,22 +650,39 @@ export default function NewAudit() {
 
       {/* PROGRESS */}
 
-      <section className="new-audit-progress">
-        <StepIndicator
-          currentStep={currentStep}
-          onStepClick={setCurrentStep}
-        />
+      {!auditId && (
+        <section className="new-audit-progress">
+          <StepIndicator
+            currentStep={currentStep}
+            onStepClick={setCurrentStep}
+          />
 
-        <div className="new-audit-progress-count">
-          STEP {String(currentStep).padStart(2, "0")} / 04
-        </div>
-      </section>
+          <div className="new-audit-progress-count">
+            STEP {String(currentStep).padStart(2, "0")} / 04
+          </div>
+        </section>
+      )}
 
       {/* MAIN WORKSPACE */}
 
       <div className="new-audit-workspace">
 
         <section className="new-audit-main">
+
+          {auditId ? (
+            <AuditRunPanel
+              audit={audit}
+              pollError={pollError}
+              pollStopped={pollStopped}
+              onResumePolling={() =>
+                setPollAttempt((previous) => previous + 1)
+              }
+              onRecover={handleRecover}
+              recovering={recovering}
+              onStartNew={handleStartNew}
+            />
+          ) : (
+          <>
 
           {/* STEP 1 */}
 
@@ -411,6 +782,7 @@ export default function NewAudit() {
                   onChange={(value) =>
                     updateConfiguration("generateJson", value)
                   }
+                  lockedNote="Always on: the reporting pipeline needs it."
                 />
 
                 <ConfigurationOption
@@ -429,6 +801,7 @@ export default function NewAudit() {
                   onChange={(value) =>
                     updateConfiguration("includeExplainability", value)
                   }
+                  lockedNote="Always on: the final report depends on it."
                 />
 
                 <ConfigurationOption
@@ -441,6 +814,7 @@ export default function NewAudit() {
                       value
                     )
                   }
+                  lockedNote="Not supported by the audit pipeline yet."
                 />
               </div>
             </div>
@@ -494,8 +868,16 @@ export default function NewAudit() {
                       className={`new-audit-module ${
                         module.enabled ? "selected" : ""
                       }`}
-                      onClick={() =>
-                        updateModule(module.id, !module.enabled)
+                      onClick={() => {
+                        if (!module.required) {
+                          updateModule(module.id, !module.enabled);
+                        }
+                      }}
+                      aria-disabled={module.required || undefined}
+                      title={
+                        module.required
+                          ? "Always included: the audit needs it."
+                          : undefined
                       }
                     >
                       <div className="new-audit-module-icon">
@@ -506,8 +888,10 @@ export default function NewAudit() {
                         <div className="new-audit-module-title">
                           <h3>{module.name}</h3>
 
-                          {module.recommended && (
-                            <span>CORE MODULE</span>
+                          {module.required ? (
+                            <span>ALWAYS ON</span>
+                          ) : (
+                            module.recommended && <span>CORE MODULE</span>
                           )}
                         </div>
 
@@ -622,12 +1006,12 @@ export default function NewAudit() {
                 <LockKeyhole size={20} />
 
                 <div>
-                  <strong>Execution engine not connected yet</strong>
+                  <strong>Runs on the local ModelAudit API</strong>
 
                   <p>
-                    Your configuration can be reviewed here. Actual
-                    checkpoint validation and audit execution will
-                    become available after FastAPI integration.
+                    Starting the audit loads both checkpoints on the
+                    machine running the API. Only one audit can run at
+                    a time, and a full run can take a long time.
                   </p>
                 </div>
               </div>
@@ -668,21 +1052,33 @@ export default function NewAudit() {
                 className="new-audit-next-button"
                 type="button"
                 onClick={nextStep}
+                disabled={validating}
               >
-                Continue
-                <ArrowRight size={16} />
+                {validating ? "Checking paths…" : "Continue"}
+                {validating ? (
+                  <LoaderCircle size={16} className="new-audit-spin" />
+                ) : (
+                  <ArrowRight size={16} />
+                )}
               </button>
             ) : (
               <button
                 className="new-audit-next-button"
                 type="button"
-                onClick={handleConfigurationReady}
+                onClick={handleStartAudit}
+                disabled={submitting}
               >
-                <LockKeyhole size={16} />
-                Execution pending
+                {submitting ? (
+                  <LoaderCircle size={16} className="new-audit-spin" />
+                ) : (
+                  <Play size={16} />
+                )}
+                {submitting ? "Starting…" : "Start audit"}
               </button>
             )}
           </div>
+          </>
+          )}
         </section>
 
         {/* RIGHT SIDEBAR */}
@@ -696,12 +1092,13 @@ export default function NewAudit() {
 
             <div className="new-audit-status">
               <span className="new-audit-status-dot" />
-              CONFIGURATION MODE
+              {auditId ? `AUDIT ${runStatus}` : "CONFIGURATION MODE"}
             </div>
 
             <p>
-              The assessment is being configured locally. No model
-              weights are loaded or modified by this interface.
+              {auditId
+                ? "The API is running this audit in the background. You can leave this page and come back; progress is restored."
+                : "The assessment is being configured. No model weights are loaded or modified until you start the audit."}
             </p>
           </div>
 
@@ -711,20 +1108,14 @@ export default function NewAudit() {
             </span>
 
             <div className="new-audit-pipeline">
-              {[
-                "Checkpoint ingestion",
-                "Structural inspection",
-                "Weight comparison",
-                "Activation analysis",
-                "Behavioral evaluation",
-                "Trigger probing",
-                "Risk assessment",
-                "Report generation",
-              ].map((item, index) => (
-                <div className="new-audit-pipeline-item" key={item}>
+              {(runStages || RUN_STAGES).map((item, index) => (
+                <div
+                  className={`new-audit-pipeline-item ${item.state || ""}`}
+                  key={item.key}
+                >
                   <span>{String(index + 1).padStart(2, "0")}</span>
                   <div className="new-audit-pipeline-line" />
-                  <p>{item}</p>
+                  <p>{item.label}</p>
                 </div>
               ))}
             </div>
@@ -747,4 +1138,4 @@ export default function NewAudit() {
       </div>
     </main>
   );
-}
+}

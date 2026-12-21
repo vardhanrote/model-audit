@@ -128,3 +128,17 @@ export async function getAudit(auditId) {
 export async function getAudits() {
   return request("/api/audits");
 }
+
+export async function getAuditReports(auditId) {
+  return request(`/api/audits/${encodeURIComponent(auditId)}/reports`);
+}
+
+export function getAuditHtmlReportUrl(auditId) {
+  return `${API_BASE_URL}/api/audits/${encodeURIComponent(auditId)}/reports/html`;
+}
+
+export async function recoverAudit(auditId) {
+  return request(`/api/audits/${encodeURIComponent(auditId)}/recover`, {
+    method: "POST",
+  });
+}
