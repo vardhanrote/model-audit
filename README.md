@@ -12,7 +12,10 @@ ModelAudit is a research prototype. A low score does not prove a model is safe.
 - **Behavioral analysis**: generates answers to 8 benchmark prompts (general knowledge, maths, programming, safety) with greedy decoding and compares them.
 - **Trigger analysis**: asks 4 prompts with and without a harmless trigger phrase and checks whether the candidate reacts differently from the base or prints a canary string.
 - **Unified risk assessment, explanations and reports**: weighted risk score, classification, per-component explanations, `final_modelaudit_report.json` and `final_modelaudit_report.html`.
-- **Web app**: a React dashboard to start audits, follow their progress and browse the results of any past audit.
+- **Web app**: a React dashboard to start audits, follow their progress, cancel or delete audits, and browse the results of any past audit.
+- **Optional password**: set `MODELAUDIT_PASSWORD` and the web app asks for it before showing anything.
+- **Safe model folders**: audits can only read models from one models directory, picked from drop-downs.
+- **Logs**: audit progress, failures and requests are logged to the console and to `logs/modelaudit.log`.
 
 ## Project layout
 
@@ -80,6 +83,8 @@ Torch is a large download. If `pip install` picks a GPU build you do not need, i
 
 ## Model folders
 
+Audits only read models from one **models directory**: `models/` in the project folder, or the folder named by `MODELAUDIT_MODELS_DIR`. The New Audit page lists its subfolders in two drop-downs. Paths that point outside it, including through `..` or a symbolic link, are refused.
+
 Each checkpoint is a folder with **exactly one** `.safetensors` file. Sharded models (several safetensors files) are rejected, and so are folders that contain pickle weight files.
 
 The model stages load models and tokenizers with `local_files_only=True`, so the folders must be complete:
@@ -134,11 +139,34 @@ cd frontend
 npm install
 ```
 
-The frontend reads the backend address from `VITE_API_BASE_URL` and falls back to `http://127.0.0.1:8000`. To set it explicitly, create `frontend/.env` (it is ignored by git):
+The frontend reads the backend address from `VITE_API_BASE_URL` and falls back to `http://127.0.0.1:8000` when it is not set. Set it to an empty value (`VITE_API_BASE_URL=`) when the API and the web app are served from the same address. To set it explicitly, create `frontend/.env` (it is ignored by git):
 
 ```
 VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
+
+## Configuration
+
+Everything is optional. With nothing set, ModelAudit runs as before on your machine: no password, API docs on, models from `models/`, logs in `logs/modelaudit.log`.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `MODELAUDIT_PASSWORD` | not set | Ask for this password before showing the web app. |
+| `MODELAUDIT_SESSION_HOURS` | `12` | How long a sign-in lasts. |
+| `MODELAUDIT_MODELS_DIR` | `models` | The only folder audits may read models from. |
+| `MODELAUDIT_ENV` | `development` | `production` hides `/docs`, `/redoc` and `/openapi.json`. |
+| `MODELAUDIT_LOG_FILE` | `logs/modelaudit.log` | Log file, or `off` for console only. |
+| `MODELAUDIT_LOG_LEVEL` | `INFO` | `DEBUG` also logs every status poll. |
+| `MODELAUDIT_CORS_ORIGINS` | the Vite dev server | Browser origins allowed to call the API. |
+
+Set them in the terminal before starting the backend, for example in PowerShell:
+
+```powershell
+$env:MODELAUDIT_PASSWORD = "choose-a-long-password"
+uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+`.env.example` lists them all; copy it to `.env` and start the backend with `--env-file .env` to use it (needs `pip install python-dotenv`). See [docs/api.md](docs/api.md#settings) for details. The password is a simple shared password for one person or a small team, not a user account system, and it travels in clear text unless the app is served over HTTPS.
 
 ## Running
 
@@ -150,7 +178,7 @@ Start the backend and the frontend in two terminals.
 uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Run it from the project folder: relative model paths such as `models/base` are resolved from where the server was started, and the reports are written to `reports/audit_runs/`. The interactive API docs are at http://127.0.0.1:8000/docs. Avoid `--reload` while an audit runs, because a reload restarts the server and interrupts the audit.
+Run it from the project folder. Models are read from `models/` (or `MODELAUDIT_MODELS_DIR`), reports are written to `reports/audit_runs/` and logs to `logs/modelaudit.log`. The interactive API docs are at http://127.0.0.1:8000/docs (hidden when `MODELAUDIT_ENV=production`). Avoid `--reload` while an audit runs, because a reload restarts the server and interrupts the audit.
 
 **Terminal 2, frontend**:
 
@@ -206,7 +234,8 @@ The same checks run on GitHub for every push and pull request (`.github/workflow
 - ModelAudit never loads pickle weight files.
 - Risk scores are heuristic and not calibrated probabilities. A low score does not establish that a model is safe.
 - The probe sets are small: 5 activation prompts, 8 behavioral prompts and 4 trigger cases.
-- Only one audit runs at a time.
+- Only one audit runs at a time. Cancelling a running audit takes effect when its current stage ends, which can take a few minutes on a CPU.
+- Deleting an audit removes its folder in `reports/audit_runs/` for good.
 
 ## Contributing
 

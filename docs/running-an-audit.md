@@ -6,7 +6,7 @@ This guide takes you from an empty New Audit page to reading the final report. I
 
 Open http://localhost:5173 and choose **New Audit** in the sidebar. The form has four steps.
 
-1. **Checkpoints.** Enter the base and candidate folder paths. Paths can be absolute (`C:\Users\you\modelaudit\models\base`) or relative to the folder where the backend was started (`models/base`). Press **Continue**: the backend checks that each folder exists, has exactly one `.safetensors` file and no pickle weight files, and that the two folders differ. Any problem is shown on this step.
+1. **Checkpoints.** Choose the base and candidate folders from the two drop-downs. They list the folders inside the models directory (`models/`, or `MODELAUDIT_MODELS_DIR`). Folders that cannot be audited are greyed out, and the reason is shown under the drop-down, for example "contains no safetensors weights". Copied a new model in? Press **Refresh list**. Press **Continue**: the backend checks again that each folder has exactly one `.safetensors` file and no pickle weight files, and that the two folders differ. Any problem is shown on this step.
 2. **Configuration.** Give the audit a name, for example "Candidate Security". Under reporting preferences only the HTML report can be switched off. JSON reports and explanations are always produced, and supplementary experiments are not available in the audit pipeline yet, so those switches are locked.
 3. **Analysis.** Pick the modules to run. Checkpoint integrity is always on. Static, activation, behavioral and trigger analysis can each be turned off.
 4. **Review.** Check the summary and press **Start audit**.
@@ -31,6 +31,14 @@ After starting, the page shows a progress bar and the list of stages. It checks 
 The three model stages (activation, behavioral, trigger) load both models on the CPU and are the slowest part. A full audit of two 0.5B models took about 12 minutes on the development machine.
 
 When it finishes you get three links: **Open HTML report**, **View results** (the Overview page for this audit) and **Go to Reports**.
+
+### Cancelling an audit
+
+Press **Cancel audit** under the stage list, or **Cancel** next to the audit in **Previous audits** at the bottom of the page, and confirm. A queued audit stops at once. A running audit finishes the stage it is in and then stops, because a stage cannot be interrupted safely while it holds a model in memory. The page shows "Stopping the audit…" until then, and the stages that did not run are marked CANCELLED. Reports written so far are kept.
+
+### Deleting an audit
+
+**Previous audits** at the bottom of the New Audit page lists every audit. **Delete** removes the audit and all of its reports from `reports/audit_runs/` after you confirm. It cannot be undone. A queued or running audit has no Delete button: cancel it first.
 
 ### If an audit fails
 

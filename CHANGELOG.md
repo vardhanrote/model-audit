@@ -5,6 +5,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Optional password: set `MODELAUDIT_PASSWORD` and every `/api` route except health and sign-in needs a session token. The web app shows a sign-in screen and a sign-out button. Failed sign-ins are limited to 5 per 5 minutes per address.
+- `GET /api/models` lists the folders in the models directory. The New Audit page picks the base and candidate from drop-downs instead of typed paths.
+- Cancel and delete audits: `POST /api/audits/{id}/cancel` (a running audit stops between stages) and `DELETE /api/audits/{id}`, with buttons and confirmations on the New Audit page, and a new **Previous audits** list. New status `CANCELLED`.
+- Structured logging to the console and `logs/modelaudit.log` (JSON lines): requests, sign-ins, and audit submitted, started, stage, completed, failed, cancelled and deleted.
+- Settings through environment variables (`MODELAUDIT_*`), listed in `.env.example`.
+
+### Changed
+
+- Audits can only read model folders inside the models directory (`models/` or `MODELAUDIT_MODELS_DIR`). Paths that resolve outside it are rejected.
+- `MODELAUDIT_ENV=production` turns off `/docs`, `/redoc` and `/openapi.json`.
+- API version 1.2.0.
+
+### Fixed
+
+- An empty `VITE_API_BASE_URL` now means "same origin" instead of falling back to `http://127.0.0.1:8000` (`??` instead of `||`).
+
 ## [0.1.0] - 2026-12-21
 
 First tagged version of the research prototype: a FastAPI backend, the analysis engine and a React dashboard that run a full base-versus-candidate audit locally.
