@@ -23,6 +23,25 @@ ALLOWED_MODULES = {
     "triggers",
 }
 
+# Stage name -> JSON report file written by AuditExecutor
+# inside the audit's run directory.
+STAGE_REPORTS = {
+    "integrity": "base_self_check.json",
+    "static": "static_analysis.json",
+    "activation": "activation_analysis.json",
+    "behavioral": "behavioral_analysis.json",
+    "triggers": "trigger_analysis.json",
+    "risk_assessment": "unified_risk_assessment.json",
+    "explainability": "explainability_report.json",
+    "final": "final_modelaudit_report.json",
+}
+
+HTML_REPORT_FILENAME = "final_modelaudit_report.html"
+
+# Statuses that only make sense while this server process
+# is executing the audit.
+IN_PROGRESS_STATUSES = {"QUEUED", "RUNNING"}
+
 
 class AuditService:
 
@@ -52,6 +71,16 @@ class AuditService:
         return datetime.now(
             timezone.utc
         ).isoformat()
+
+    @staticmethod
+    def is_valid_audit_id(audit_id):
+
+        # Audit ids are generated with uuid4. Rejecting anything
+        # else keeps path segments like ".." out of file lookups.
+        try:
+            return str(uuid.UUID(str(audit_id))) == audit_id
+        except ValueError:
+            return False
 
     @staticmethod
     def audit_directory(audit_id):
@@ -471,6 +500,11 @@ class AuditService:
 
     def get_audit(self, audit_id):
 
+        if not self.is_valid_audit_id(audit_id):
+            raise FileNotFoundError(
+                f"Audit '{audit_id}' was not found."
+            )
+
         metadata = self.read_metadata(audit_id)
 
         if metadata is None:
@@ -525,6 +559,154 @@ class AuditService:
         return json.loads(
             report_path.read_text(encoding="utf-8")
         )
+
+    # --------------------------------------------------
+    # PER-AUDIT STAGE REPORTS
+    # --------------------------------------------------
+
+    def list_stage_reports(self, audit_id):
+
+        metadata = self.get_audit(audit_id)
+
+        report_dir = self.audit_directory(audit_id)
+
+        stages = []
+
+        for stage, filename in STAGE_REPORTS.items():
+
+            stages.append({
+                "stage": stage,
+                "filename": filename,
+                "available": (report_dir / filename).is_file(),
+            })
+
+        return {
+            "audit_id": audit_id,
+            "status": metadata.get("status"),
+            "stages": stages,
+            "html_available": (
+                report_dir / HTML_REPORT_FILENAME
+            ).is_file(),
+        }
+
+    def read_stage_report(self, audit_id, stage):
+
+        self.get_audit(audit_id)
+
+        if stage not in STAGE_REPORTS:
+            raise ValueError(
+                f"Unknown report stage '{stage}'. "
+                f"Valid stages: {sorted(STAGE_REPORTS)}"
+            )
+
+        report_path = (
+            self.audit_directory(audit_id) / STAGE_REPORTS[stage]
+        )
+
+        if not report_path.is_file():
+            raise FileNotFoundError(
+                f"The '{stage}' report is not available for this audit."
+            )
+
+        try:
+            return json.loads(
+                report_path.read_text(encoding="utf-8")
+            )
+        except json.JSONDecodeError as exc:
+            raise RuntimeError(
+                f"The '{stage}' report contains invalid JSON."
+            ) from exc
+
+    def resolve_html_report(self, audit_id):
+
+        self.get_audit(audit_id)
+
+        report_path = (
+            self.audit_directory(audit_id) / HTML_REPORT_FILENAME
+        )
+
+        if not report_path.is_file():
+            raise FileNotFoundError(
+                "The HTML report is not available for this audit."
+            )
+
+        return report_path
+
+    # --------------------------------------------------
+    # STARTUP CLEANUP
+    # --------------------------------------------------
+
+    def has_recoverable_reports(self, audit_id):
+
+        report_dir = self.audit_directory(audit_id)
+
+        return all(
+            (report_dir / STAGE_REPORTS[stage]).is_file()
+            for stage in (
+                "integrity",
+                "risk_assessment",
+                "explainability",
+                "final",
+            )
+        )
+
+    def mark_interrupted_audits(self):
+        """
+        Mark audits left QUEUED or RUNNING by a previous server
+        process as FAILED. Their worker thread no longer exists,
+        so they would otherwise stay "running" forever.
+
+        Audits whose core reports were already written are flagged
+        as recoverable; recover_failed_audit() can then restore them.
+        """
+
+        interrupted = []
+
+        with self.lock, self.metadata_lock:
+
+            for metadata in self.list_audits():
+
+                audit_id = metadata.get("audit_id")
+
+                if metadata.get("status") not in IN_PROGRESS_STATUSES:
+                    continue
+
+                if audit_id == self.active_audit_id:
+                    continue
+
+                if not self.is_valid_audit_id(audit_id):
+                    continue
+
+                recoverable = self.has_recoverable_reports(audit_id)
+
+                metadata.update({
+                    "status": "FAILED",
+                    "stage": "FAILED",
+                    "message": (
+                        "Audit was interrupted by a server restart."
+                        + (
+                            " Reports were found; it can be recovered."
+                            if recoverable
+                            else ""
+                        )
+                    ),
+                    "error": (
+                        "Server restarted while the audit was "
+                        f"{metadata.get('status', 'RUNNING').lower()}."
+                    ),
+                    "failed_at": self.timestamp(),
+                    "interrupted": True,
+                    "recoverable": recoverable,
+                })
+
+                self.write_metadata(audit_id, metadata)
+
+                interrupted.append({
+                    "audit_id": audit_id,
+                    "recoverable": recoverable,
+                })
+
+        return interrupted
 
     # --------------------------------------------------
     # FAILED AUDIT RECOVERY
@@ -718,6 +900,7 @@ class AuditService:
         })
 
         metadata.pop("failed_at", None)
+        metadata.pop("recoverable", None)
 
         self.write_metadata(
             audit_id,
@@ -726,4 +909,4 @@ class AuditService:
 
         return metadata
 
-audit_service = AuditService()
+audit_service = AuditService()

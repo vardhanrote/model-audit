@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException
@@ -22,6 +23,17 @@ APP_NAME = "ModelAudit API"
 APP_VERSION = "1.1.0"
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    # Audits left QUEUED/RUNNING by a previous server process have
+    # no worker thread anymore; mark them failed (and recoverable
+    # when their reports exist) so the UI does not wait forever.
+    audit_service.mark_interrupted_audits()
+
+    yield
+
+
 app = FastAPI(
     title=APP_NAME,
     description=(
@@ -29,6 +41,7 @@ app = FastAPI(
         "auditing and evidence analysis platform."
     ),
     version=APP_VERSION,
+    lifespan=lifespan,
 )
 
 
@@ -296,6 +309,117 @@ async def get_audit_results_endpoint(audit_id: str):
 
     except RuntimeError as exc:
 
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        )
+
+
+# --------------------------------------------------
+# PER-AUDIT STAGE REPORTS
+# --------------------------------------------------
+
+@app.get("/api/audits/{audit_id}/reports")
+async def list_audit_reports_endpoint(audit_id: str):
+
+    try:
+
+        return audit_service.list_stage_reports(audit_id)
+
+    except FileNotFoundError as exc:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        )
+
+
+@app.get("/api/audits/{audit_id}/reports/html")
+async def audit_html_report_endpoint(audit_id: str):
+
+    try:
+
+        report_path = audit_service.resolve_html_report(audit_id)
+
+        return FileResponse(
+            path=report_path,
+            media_type="text/html",
+            filename=f"modelaudit_report_{audit_id}.html",
+            content_disposition_type="inline",
+        )
+
+    except FileNotFoundError as exc:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        )
+
+
+@app.get("/api/audits/{audit_id}/reports/{stage}")
+async def audit_stage_report_endpoint(audit_id: str, stage: str):
+
+    try:
+
+        return {
+            "status": "success",
+            "audit_id": audit_id,
+            "stage": stage,
+            "data": audit_service.read_stage_report(audit_id, stage),
+        }
+
+    except FileNotFoundError as exc:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        )
+
+    except ValueError as exc:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        )
+
+    except RuntimeError as exc:
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(exc),
+        )
+
+
+# --------------------------------------------------
+# FAILED AUDIT RECOVERY
+# --------------------------------------------------
+
+@app.post("/api/audits/{audit_id}/recover")
+async def recover_audit_endpoint(audit_id: str):
+
+    try:
+
+        audit_service.get_audit(audit_id)
+
+    except FileNotFoundError as exc:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        )
+
+    try:
+
+        return {
+            "status": "recovered",
+            "message": "Audit reports verified and status recovered.",
+            "audit": audit_service.recover_failed_audit(audit_id),
+        }
+
+    except (ValueError, FileNotFoundError) as exc:
+
+        # Not failed, or its reports are missing/invalid:
+        # the audit exists but cannot be recovered as it is.
         raise HTTPException(
             status_code=409,
             detail=str(exc),
