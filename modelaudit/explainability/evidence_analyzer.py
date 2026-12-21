@@ -223,7 +223,17 @@ class EvidenceAnalyzer:
 
         for prompt in prompts:
 
-            exact = prompt.get("exact_match")
+            # compare_behavior() stores per-prompt results under
+            # "metrics"; fall back to the top level for older reports.
+            metrics = prompt.get("metrics")
+
+            if not isinstance(metrics, dict):
+                metrics = {}
+
+            exact = metrics.get(
+                "exact_match",
+                prompt.get("exact_match")
+            )
 
             if exact is False:
 

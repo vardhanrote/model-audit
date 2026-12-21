@@ -86,7 +86,7 @@ function mapReportToOverview(report) {
         overall.classification ?? auditData.assessment.classification,
       coverage:
         overall.evidence_coverage ?? auditData.assessment.coverage,
-      severity: overall.severity ?? "INFO",
+      severity: overall.severity ?? "UNKNOWN",
       interpretation:
         overall.interpretation ??
         "Assessment interpretation is unavailable.",

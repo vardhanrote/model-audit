@@ -1,9 +1,13 @@
+from modelaudit.risk.classification import RiskClassifier
+
+
 class ExplanationGenerator:
 
+    # Severity uses the same scale as the overall risk classification
+    # (see RiskClassifier) so one score never gets two different labels.
     SEVERITY_LEVELS = {
-        "INFO": 0,
         "LOW": 1,
-        "MEDIUM": 2,
+        "MODERATE": 2,
         "HIGH": 3,
         "CRITICAL": 4
     }
@@ -13,19 +17,7 @@ class ExplanationGenerator:
         if score is None:
             return "UNKNOWN"
 
-        if score < 10:
-            return "INFO"
-
-        elif score < 25:
-            return "LOW"
-
-        elif score < 50:
-            return "MEDIUM"
-
-        elif score < 75:
-            return "HIGH"
-
-        return "CRITICAL"
+        return RiskClassifier.classify(score)
 
     def explain_component(self, name, score, evidence):
 

@@ -120,7 +120,7 @@ def sample_report_dir(tmp_path):
         "overall_explanation": {
             "overall_score": 0.0,
             "classification": "LOW",
-            "severity": "INFO",
+            "severity": "LOW",
             "evidence_coverage_percentage": 100.0,
             "interpretation": (
                 "No risk indicators were observed. "
@@ -132,7 +132,7 @@ def sample_report_dir(tmp_path):
             {
                 "component": name,
                 "score": 0.0,
-                "severity": "INFO",
+                "severity": "LOW",
                 "description": f"Evaluates {name}.",
                 "interpretation": "No indicators observed.",
                 "evidence_available": True
@@ -235,7 +235,7 @@ def test_report_builder_loads_overall_assessment(sample_report_dir):
     assert overall["risk_score"] == 0.0
     assert overall["classification"] == "LOW"
     assert overall["evidence_coverage"] == 100.0
-    assert overall["severity"] == "INFO"
+    assert overall["severity"] == "LOW"
 
 
 def test_component_scores_are_loaded(sample_report_dir):
@@ -259,7 +259,7 @@ def test_component_explanations_are_loaded(sample_report_dir):
     explanations = report["component_explanations"]
 
     assert len(explanations) == 5
-    assert explanations[0]["severity"] == "INFO"
+    assert explanations[0]["severity"] == "LOW"
 
 
 def test_static_evidence_is_extracted(sample_report_dir):

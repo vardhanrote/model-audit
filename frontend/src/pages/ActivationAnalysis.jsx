@@ -14,6 +14,7 @@ import {
 
 import { auditData } from "../data/auditData";
 import { getFinalAssessment } from "../services/api";
+import { getChangedBlockIndices } from "../utils/activationLayers";
 
 
 const layerCount = auditData.model.layers;
@@ -31,37 +32,6 @@ function SectionHeading({ index, eyebrow, title, description }) {
       </div>
     </div>
   );
-}
-
-
-function getChangedLayerIndex(item) {
-  if (typeof item === "number") {
-    return item;
-  }
-
-  if (typeof item === "string") {
-    const match = item.match(/\d+/);
-    return match ? Number(match[0]) : null;
-  }
-
-  if (item && typeof item === "object") {
-    const value =
-      item.layer_index ??
-      item.layer ??
-      item.layer_id ??
-      item.index;
-
-    if (typeof value === "number") {
-      return value;
-    }
-
-    if (typeof value === "string") {
-      const match = value.match(/\d+/);
-      return match ? Number(match[0]) : null;
-    }
-  }
-
-  return null;
 }
 
 
@@ -241,18 +211,10 @@ function mapReportToActivation(report) {
   const rawChangedLayers =
     activation.layers_with_activation_changes ?? [];
 
-  const changedLayers = [
-    ...new Set(
-      rawChangedLayers
-        .map(getChangedLayerIndex)
-        .filter(
-          (layer) =>
-            Number.isInteger(layer) &&
-            layer >= 0 &&
-            layer < layerCount
-        )
-    ),
-  ];
+  const changedLayers = getChangedBlockIndices(
+    rawChangedLayers,
+    layerCount
+  );
 
   return {
     ...auditData.activation,
