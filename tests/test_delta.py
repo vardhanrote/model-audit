@@ -1,4 +1,8 @@
 import numpy as np
+import pytest
+
+# calculate_tensor_delta runs on torch tensors; skip without torch.
+pytest.importorskip("torch")
 
 from modelaudit.static.delta import (
     calculate_tensor_delta

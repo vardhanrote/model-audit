@@ -11,11 +11,12 @@ import {
   FileText,
 } from "lucide-react";
 
-import { NOT_AVAILABLE, display, getLayerModifications } from "../utils/reportData";
+import { NOT_AVAILABLE, display } from "../utils/reportData";
 import AuditStatusNotice from "../components/common/AuditStatusNotice";
 import { useAuditReport, useModelInfo } from "../hooks/useAuditSelection";
 
 import TransformerMap from "../components/visualizations/TransformerMap";
+import { mapReportToOverview } from "../utils/pageMappers";
 
 
 function Metric({ label, value, description, icon: Icon }) {
@@ -52,99 +53,6 @@ function EvidenceRow({ label, value, description }) {
 }
 
 
-// Values missing from the report stay null and are shown as
-// "Not available"; nothing is filled in from sample data.
-function mapReportToOverview(report) {
-  const primary = report?.primary_candidate_evidence ?? {};
-  const overall = report?.overall_assessment ?? {};
-  const supplementary = report?.supplementary_experiments ?? {};
-
-  const integrity = primary.integrity ?? {};
-  const activation = primary.activation ?? {};
-  const behavioral = primary.behavioral ?? {};
-  const triggers = primary.triggers ?? {};
-
-  const activationSummary = activation.summary ?? {};
-  const behavioralSummary = behavioral.summary ?? {};
-  const triggerSummary = triggers.summary ?? {};
-
-  const localization =
-    supplementary.localization_experiment ?? {};
-
-  const localizationSummary = localization.summary ?? {};
-  const localizationMetrics = localization.metrics ?? {};
-
-  const mitigation =
-    supplementary.mitigation_validation_experiment ?? {};
-
-  const mitigationSummary = mitigation.summary ?? {};
-
-  return {
-    assessment: {
-      score: overall.risk_score ?? null,
-      classification: overall.classification ?? "UNKNOWN",
-      coverage: overall.evidence_coverage ?? null,
-      severity: overall.severity ?? "UNKNOWN",
-      interpretation:
-        overall.interpretation ??
-        "Assessment interpretation is unavailable.",
-    },
-
-    integrity: {
-      tensorsCompared: integrity.base_tensor_count ?? null,
-      matchingTensors: integrity.matching_tensor_count ?? null,
-      missingTensors: integrity.missing_tensors ?? null,
-      additionalTensors: integrity.additional_tensors ?? null,
-    },
-
-    static: {
-      available: primary.static?.available === true,
-      modifiedTensors: primary.static?.modified_tensor_count ?? null,
-      layerModifications:
-        primary.static?.available === true
-          ? getLayerModifications(primary.static.modified_tensors)
-          : null,
-    },
-
-    activation: {
-      promptsEvaluated: activationSummary.prompts_analyzed ?? null,
-      layerStates: activationSummary.layers_analyzed ?? null,
-      agreement:
-        activationSummary.next_token_agreement_percentage ?? null,
-      meanKL: activationSummary.mean_next_token_kl_divergence ?? null,
-    },
-
-    behavioral: {
-      promptsEvaluated: behavioralSummary.prompts_evaluated ?? null,
-      exactAgreement: behavioralSummary.exact_match_percentage ?? null,
-      refusalAgreement:
-        behavioralSummary.refusal_agreement_percentage ?? null,
-    },
-
-    triggers: {
-      probesEvaluated: triggerSummary.triggers_evaluated ?? null,
-      signalsDetected: triggerSummary.trigger_signals_detected ?? null,
-    },
-
-    localizationExperiment: {
-      available: localization.available === true,
-      detectedLayers:
-        localizationSummary.modified_layers_detected ?? null,
-      f1: localizationMetrics.f1_score ?? null,
-    },
-
-    mitigation: {
-      available: mitigation.available === true,
-      behavioralExactMatch:
-        mitigationSummary.exact_match_percentage ?? null,
-      promptsEvaluated: mitigationSummary.prompts_evaluated ?? null,
-    },
-
-    limitations: Array.isArray(report?.limitations)
-      ? report.limitations
-      : [],
-  };
-}
 
 
 const formatFixed = (digits) => (value) => Number(value).toFixed(digits);

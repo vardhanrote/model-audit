@@ -1,5 +1,4 @@
 import pytest
-import torch
 
 from modelaudit.localization.layer_analysis import (
     extract_layer_index
@@ -28,6 +27,8 @@ def test_extract_invalid_layer():
 
 def test_detect_changed_parameters():
 
+    torch = pytest.importorskip("torch")
+
     base = torch.zeros((3, 3))
     candidate = base.clone()
 
@@ -42,6 +43,8 @@ def test_detect_changed_parameters():
 
 
 def test_unchanged_parameters():
+
+    torch = pytest.importorskip("torch")
 
     base = torch.randn((5, 5))
     candidate = base.clone()

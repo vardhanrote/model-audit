@@ -23,9 +23,8 @@ import {
   NOT_AVAILABLE,
   countParameters,
   display,
-  getLayerModifications,
-  sumChangedParameters,
 } from "../utils/reportData";
+import { mapReportToStaticAnalysis } from "../utils/pageMappers";
 
 
 function AnalysisSectionHeading({ index, title, description }) {
@@ -126,76 +125,6 @@ function ParameterVisual({ count }) {
 }
 
 
-// Values missing from the report stay null and are shown as
-// "Not available"; nothing is filled in from sample data.
-function mapReportToStaticAnalysis(report) {
-  const primary = report?.primary_candidate_evidence ?? {};
-  const supplementary = report?.supplementary_experiments ?? {};
-
-  const staticEvidence = primary.static ?? {};
-  const integrity = primary.integrity ?? {};
-
-  const localization =
-    supplementary.localization_experiment ?? {};
-
-  const localizationMetrics = localization.metrics ?? {};
-  const localizationSummary = localization.summary ?? {};
-
-  const mitigation =
-    supplementary.mitigation_validation_experiment ?? {};
-
-  const mitigationSummary = mitigation.summary ?? {};
-
-  const modifiedTensors = Array.isArray(staticEvidence.modified_tensors)
-    ? staticEvidence.modified_tensors
-    : [];
-
-  const modifiedTensorCount =
-    staticEvidence.modified_tensor_count ?? modifiedTensors.length;
-
-  const totalTensors =
-    staticEvidence.total_tensors ??
-    integrity.base_tensor_count ??
-    null;
-
-  return {
-    integrity: {
-      tensorsCompared: totalTensors,
-      missingTensors: integrity.missing_tensors ?? null,
-      additionalTensors: integrity.additional_tensors ?? null,
-      shapeMismatches: integrity.shape_mismatches ?? null,
-      exactLayoutMatch: integrity.exact_layout_match ?? null,
-    },
-
-    staticAnalysis: {
-      available: staticEvidence.available ?? false,
-      totalTensors,
-      modifiedTensorCount,
-      modifiedTensors,
-      changedParameters: sumChangedParameters(staticEvidence.modified_tensors),
-      layerModifications: getLayerModifications(modifiedTensors),
-    },
-
-    localizationExperiment: {
-      available: localization.available === true,
-      detectedLayerCount:
-        localizationSummary.modified_layers_detected ?? null,
-      layersAnalyzed: localizationSummary.total_layers_analyzed ?? null,
-      truePositives: localizationMetrics.true_positives ?? null,
-      precision: localizationMetrics.precision ?? null,
-      recall: localizationMetrics.recall ?? null,
-      f1: localizationMetrics.f1_score ?? null,
-    },
-
-    mitigation: {
-      available: mitigation.available === true,
-      behavioralExactMatch:
-        mitigationSummary.exact_match_percentage ?? null,
-      promptsEvaluated:
-        mitigationSummary.prompts_evaluated ?? null,
-    },
-  };
-}
 
 
 const formatFixed = (digits) => (value) => Number(value).toFixed(digits);

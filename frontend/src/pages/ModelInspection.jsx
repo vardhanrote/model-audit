@@ -22,6 +22,7 @@ import {
   countParameters,
   display,
 } from "../utils/reportData";
+import { mapReportToInspection } from "../utils/pageMappers";
 
 
 function buildLayers(layerCount) {
@@ -147,32 +148,6 @@ function TransformerArchitecture({
 }
 
 
-function mapReportToInspection(report) {
-  const evidence = report?.primary_candidate_evidence ?? {};
-  const integrityData = evidence.integrity ?? {};
-  const assessment = report?.overall_assessment ?? {};
-
-  return {
-    available: integrityData.available ?? false,
-
-    tensorsCompared: integrityData.base_tensor_count ?? null,
-
-    matchingTensors: integrityData.matching_tensor_count ?? null,
-
-    missingTensors: integrityData.missing_tensors ?? null,
-
-    additionalTensors: integrityData.additional_tensors ?? null,
-
-    shapeMismatches: integrityData.shape_mismatches ?? null,
-
-    exactLayoutMatch: integrityData.exact_layout_match ?? null,
-
-    candidateTensorCount: integrityData.candidate_tensor_count ?? null,
-
-    classification:
-      assessment.classification ?? "UNAVAILABLE",
-  };
-}
 
 
 export default function ModelInspection() {

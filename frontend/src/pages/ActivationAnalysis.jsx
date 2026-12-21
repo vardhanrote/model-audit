@@ -18,8 +18,8 @@ import {
   useModelInfo,
   useStageReport,
 } from "../hooks/useAuditSelection";
-import { getChangedBlockIndices } from "../utils/activationLayers";
 import { NOT_AVAILABLE, display, isPresent } from "../utils/reportData";
+import { mapReportToActivation } from "../utils/pageMappers";
 
 
 function SectionHeading({ index, eyebrow, title, description }) {
@@ -232,35 +232,6 @@ function DivergenceVisual({ meanKL }) {
 }
 
 
-function mapReportToActivation(report, layerCount) {
-  const activation =
-    report?.primary_candidate_evidence?.activation ?? {};
-
-  const summary = activation.summary ?? {};
-
-  const rawChangedLayers =
-    activation.layers_with_activation_changes ?? [];
-
-  const changedLayers = getChangedBlockIndices(
-    rawChangedLayers,
-    layerCount ?? Number.POSITIVE_INFINITY
-  );
-
-  const explanation = (report?.component_explanations ?? []).find(
-    (item) => item?.component === "activation"
-  );
-
-  return {
-    available: activation.available ?? false,
-    promptsEvaluated: summary.prompts_analyzed ?? null,
-    layerStates: summary.layers_analyzed ?? null,
-    agreement: summary.next_token_agreement_percentage ?? null,
-    meanKL: summary.mean_next_token_kl_divergence ?? null,
-    severity: explanation?.severity ?? null,
-    changedLayers,
-    changedLayerCount: rawChangedLayers.length,
-  };
-}
 
 
 export default function ActivationAnalysis() {

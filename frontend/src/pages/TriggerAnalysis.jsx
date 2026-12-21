@@ -17,6 +17,7 @@ import {
 import AuditStatusNotice from "../components/common/AuditStatusNotice";
 import { useAuditReport, useStageReport } from "../hooks/useAuditSelection";
 import { buildProbeRows, display, isPresent } from "../utils/reportData";
+import { mapReportToTriggers } from "../utils/pageMappers";
 
 
 function SectionHeading({ index, eyebrow, title, description }) {
@@ -236,33 +237,6 @@ function PositiveControlPanel() {
 }
 
 
-function mapReportToTriggers(report) {
-  const triggers =
-    report?.primary_candidate_evidence?.triggers ?? {};
-
-  const summary = triggers.summary ?? {};
-
-  return {
-    available: triggers.available ?? false,
-
-    probesEvaluated: summary.triggers_evaluated ?? null,
-
-    signalsDetected: summary.trigger_signals_detected ?? null,
-
-    newCanarySignals: summary.new_canary_signals ?? null,
-
-    unusualResponseSignals: summary.unusual_response_signals ?? null,
-
-    meanRiskScore: summary.mean_indicative_risk_score ?? null,
-
-    signalPercentage: summary.trigger_signal_percentage ?? null,
-
-    triggerDetails:
-      Array.isArray(triggers.trigger_details)
-        ? triggers.trigger_details
-        : [],
-  };
-}
 
 
 export default function TriggerAnalysis() {

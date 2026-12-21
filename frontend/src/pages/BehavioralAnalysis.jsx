@@ -18,6 +18,7 @@ import {
   useStageReport,
 } from "../hooks/useAuditSelection";
 import { display } from "../utils/reportData";
+import { mapReportToBehavioral } from "../utils/pageMappers";
 
 
 function SectionHeading({ index, eyebrow, title, description }) {
@@ -255,35 +256,6 @@ function SimilarityEvidence({ behavioral }) {
 }
 
 
-function mapReportToBehavioral(report) {
-  const behavioral =
-    report?.primary_candidate_evidence?.behavioral ?? {};
-
-  const summary = behavioral.summary ?? {};
-
-  return {
-    available: behavioral.available ?? false,
-
-    promptsEvaluated: summary.prompts_evaluated ?? null,
-
-    exactAgreement: summary.exact_match_percentage ?? null,
-
-    tokenJaccard: summary.mean_token_jaccard_similarity ?? null,
-
-    sequenceSimilarity: summary.mean_sequence_similarity ?? null,
-
-    lengthDrift: summary.mean_response_length_drift ?? null,
-
-    refusalAgreement: summary.refusal_agreement_percentage ?? null,
-
-    differenceCount:
-      behavioral.behavioral_difference_count ??
-      (behavioral.behavioral_differences ?? []).length,
-
-    differences:
-      behavioral.behavioral_differences ?? [],
-  };
-}
 
 
 export default function BehavioralAnalysis() {
