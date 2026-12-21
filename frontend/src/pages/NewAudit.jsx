@@ -378,7 +378,17 @@ function AuditRunPanel({
               </a>
             )}
 
-            <Link className="new-audit-back-button" to="/reports">
+            <Link
+              className="new-audit-next-button"
+              to={`/?audit=${encodeURIComponent(audit.audit_id)}`}
+            >
+              View results
+            </Link>
+
+            <Link
+              className="new-audit-back-button"
+              to={`/reports?audit=${encodeURIComponent(audit.audit_id)}`}
+            >
               Go to Reports
             </Link>
           </div>
@@ -479,7 +489,6 @@ export default function NewAudit() {
     };
 
     failuresRef.current = 0;
-    setPollStopped(false);
     poll();
 
     return () => {
@@ -581,6 +590,7 @@ export default function NewAudit() {
       setAudit(created);
       setPollError("");
       storeAuditId(created.audit_id);
+      setPollStopped(false);
       setAuditId(created.audit_id);
     } catch (requestError) {
       setError(requestError.message);
@@ -674,9 +684,10 @@ export default function NewAudit() {
               audit={audit}
               pollError={pollError}
               pollStopped={pollStopped}
-              onResumePolling={() =>
-                setPollAttempt((previous) => previous + 1)
-              }
+              onResumePolling={() => {
+                setPollStopped(false);
+                setPollAttempt((previous) => previous + 1);
+              }}
               onRecover={handleRecover}
               recovering={recovering}
               onStartNew={handleStartNew}
@@ -1138,4 +1149,4 @@ export default function NewAudit() {
       </div>
     </main>
   );
-}
+}

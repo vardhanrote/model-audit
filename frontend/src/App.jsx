@@ -8,6 +8,8 @@ import ActivationAnalysis from "./pages/ActivationAnalysis";
 import BehavioralAnalysis from "./pages/BehavioralAnalysis";
 import TriggerAnalysis from "./pages/TriggerAnalysis";
 import Reports from "./pages/Reports";
+import AuditSelector from "./components/common/AuditSelector";
+import { AuditSelectionProvider } from "./context/AuditSelectionContext";
 
 function AppLayout() {
   return (
@@ -23,6 +25,7 @@ function AppLayout() {
           </div>
 
           <div className="topbar-right">
+            <AuditSelector />
             <span className="engine-indicator" />
             ENGINE · LOCAL
           </div>
@@ -75,7 +78,9 @@ function AppLayout() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AppLayout />
+      <AuditSelectionProvider>
+        <AppLayout />
+      </AuditSelectionProvider>
     </BrowserRouter>
   );
 }

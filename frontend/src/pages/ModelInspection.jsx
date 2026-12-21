@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   CheckCircle2,
@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 
 import { auditData } from "../data/auditData";
-import { getFinalAssessment } from "../services/api";
+import AuditStatusNotice from "../components/common/AuditStatusNotice";
+import { useAuditReport } from "../hooks/useAuditSelection";
 
 
 const layers = Array.from({ length: 24 }, (_, index) => ({
@@ -177,53 +178,20 @@ export default function ModelInspection() {
 
   const [activeCheckpoint, setActiveCheckpoint] = useState("base");
 
-  const [inspection, setInspection] = useState({
-    available: false,
-    tensorsCompared: auditData.integrity.tensorsCompared,
-    matchingTensors: auditData.integrity.matchingTensors,
-    missingTensors: auditData.integrity.missingTensors,
-    additionalTensors: auditData.integrity.additionalTensors,
-    shapeMismatches: 0,
-    exactLayoutMatch: auditData.assessment.exactLayoutMatch,
-    candidateTensorCount: auditData.integrity.tensorsCompared,
-    classification: auditData.assessment.classification,
-  });
+  const { state, report } = useAuditReport("integrity");
 
-  const [isLoading, setIsLoading] = useState(true);
+  const inspection = useMemo(
+    () => (report ? mapReportToInspection(report) : null),
+    [report]
+  );
 
-  const [apiError, setApiError] = useState(null);
-
-
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadInspectionData() {
-      try {
-        setIsLoading(true);
-        setApiError(null);
-
-        const report = await getFinalAssessment();
-
-        if (isMounted) {
-          setInspection(mapReportToInspection(report));
-        }
-      } catch (error) {
-        if (isMounted) {
-          setApiError(error.message);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadInspectionData();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  if (state !== "ready") {
+    return (
+      <main className="inspection-page">
+        <AuditStatusNotice state={state} stage="integrity" />
+      </main>
+    );
+  }
 
 
   const {
@@ -249,42 +217,6 @@ export default function ModelInspection() {
 
   return (
     <main className="inspection-page">
-
-      {/* API STATUS */}
-
-      {apiError && (
-        <div
-          role="alert"
-          style={{
-            padding: "12px 16px",
-            marginBottom: "20px",
-            border: "1px solid #B96943",
-            color: "#8D4930",
-            background: "#F5E8DF",
-            fontSize: "13px",
-          }}
-        >
-          Unable to retrieve the latest inspection evidence.
-          Displaying available reference data.
-          <br />
-          <span>{apiError}</span>
-        </div>
-      )}
-
-      {isLoading && (
-        <div
-          role="status"
-          style={{
-            padding: "8px 0",
-            marginBottom: "12px",
-            fontSize: "12px",
-            opacity: 0.7,
-          }}
-        >
-          Synchronizing checkpoint integrity evidence...
-        </div>
-      )}
-
 
       {/* HEADER */}
 

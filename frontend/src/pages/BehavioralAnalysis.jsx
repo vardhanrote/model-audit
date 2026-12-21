@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
 import {
   Activity,
@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 
 import { auditData } from "../data/auditData";
-import { getFinalAssessment } from "../services/api";
+import AuditStatusNotice from "../components/common/AuditStatusNotice";
+import { useAuditReport } from "../hooks/useAuditSelection";
 
 
 function SectionHeading({ index, eyebrow, title, description }) {
@@ -289,51 +290,20 @@ function mapReportToBehavioral(report) {
 
 
 export default function BehavioralAnalysis() {
-  const [behavioral, setBehavioral] = useState({
-    available: false,
-    promptsEvaluated: auditData.behavioral.promptsEvaluated,
-    exactAgreement: auditData.behavioral.exactAgreement,
-    tokenJaccard: 0,
-    sequenceSimilarity: 0,
-    lengthDrift: 0,
-    refusalAgreement: auditData.behavioral.refusalAgreement,
-    differenceCount: 0,
-    differences: [],
-  });
+  const { state, report } = useAuditReport("behavioral");
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [apiError, setApiError] = useState(null);
+  const behavioral = useMemo(
+    () => (report ? mapReportToBehavioral(report) : null),
+    [report]
+  );
 
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadBehavioralData() {
-      try {
-        setIsLoading(true);
-        setApiError(null);
-
-        const report = await getFinalAssessment();
-
-        if (isMounted) {
-          setBehavioral(mapReportToBehavioral(report));
-        }
-      } catch (error) {
-        if (isMounted) {
-          setApiError(error.message);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadBehavioralData();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  if (state !== "ready") {
+    return (
+      <main className="behavior-page">
+        <AuditStatusNotice state={state} stage="behavioral" />
+      </main>
+    );
+  }
 
 
   const exactAgreement = Number(behavioral.exactAgreement);
@@ -346,42 +316,6 @@ export default function BehavioralAnalysis() {
 
   return (
     <main className="behavior-page">
-
-      {/* API STATUS */}
-
-      {apiError && (
-        <div
-          role="alert"
-          style={{
-            padding: "12px 16px",
-            marginBottom: "20px",
-            border: "1px solid #B96943",
-            color: "#8D4930",
-            background: "#F5E8DF",
-            fontSize: "13px",
-          }}
-        >
-          Unable to retrieve the latest behavioural analysis.
-          Displaying available reference data.
-          <br />
-          <span>{apiError}</span>
-        </div>
-      )}
-
-      {isLoading && (
-        <div
-          role="status"
-          style={{
-            padding: "8px 0",
-            marginBottom: "12px",
-            fontSize: "12px",
-            opacity: 0.7,
-          }}
-        >
-          Synchronizing behavioural evidence...
-        </div>
-      )}
-
 
       {/* HERO */}
 
@@ -658,11 +592,7 @@ export default function BehavioralAnalysis() {
         <div>
           <span className="behavior-eyebrow">DATA SOURCE</span>
           <p>
-            {apiError
-              ? "Reference data displayed because the API could not be reached."
-              : isLoading
-                ? "Synchronizing with the consolidated ModelAudit report."
-                : "Live measurements from final_modelaudit_report.json."}
+            Live measurements from the selected audit's final report.
           </p>
         </div>
       </section>

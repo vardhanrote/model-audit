@@ -8625,3 +8625,140 @@ a.new-audit-back-button {
   text-decoration: line-through;
   opacity: 0.6;
 }
+
+/* =========================================
+   AUDIT SELECTION (phase 4)
+========================================= */
+
+.audit-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 14px;
+}
+
+.audit-selector label {
+  letter-spacing: 1px;
+}
+
+.audit-selector select {
+  max-width: 340px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: var(--chalk);
+  color: var(--graphite);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.audit-selector-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  background: var(--chalk);
+  color: var(--graphite);
+  cursor: pointer;
+}
+
+.audit-selector-refresh:disabled,
+.audit-selector select:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.audit-status-notice {
+  max-width: 720px;
+  margin: 72px auto;
+  padding: 32px 36px;
+  border: 1px solid var(--border);
+  background: var(--chalk);
+  color: var(--graphite);
+}
+
+.audit-status-notice--error {
+  border-color: var(--sienna);
+  background: #F5E8DF;
+}
+
+.audit-status-notice-audit {
+  display: block;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+
+.audit-status-notice h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.audit-status-notice p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.audit-status-notice-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.audit-status-notice-actions button,
+.audit-status-notice-actions a {
+  padding: 9px 16px;
+  border: 1px solid var(--border-dark);
+  background: transparent;
+  color: var(--graphite);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Let the content column fill the width even when a page is short
+   (for example when it only shows an audit status notice). */
+.main-content {
+  flex: 1;
+}
+
+/* Sidebar labels were unstyled and always visible; show them as
+   hover tooltips instead. */
+.sidebar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+}
+
+.sidebar-tooltip {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  white-space: nowrap;
+  background: var(--graphite);
+  color: var(--chalk);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.sidebar-link:hover .sidebar-tooltip,
+.sidebar-link:focus-visible .sidebar-tooltip {
+  opacity: 1;
+}

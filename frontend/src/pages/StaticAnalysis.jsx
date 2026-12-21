@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   Activity,
@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 
 import { auditData } from "../data/auditData";
-import { getFinalAssessment } from "../services/api";
+import AuditStatusNotice from "../components/common/AuditStatusNotice";
+import { useAuditReport } from "../hooks/useAuditSelection";
 
 
 const layerCount = auditData.model.layers;
@@ -178,40 +179,20 @@ export default function StaticAnalysis() {
 
   const [selectedLayer, setSelectedLayer] = useState(0);
 
-  const [data, setData] = useState(auditData);
-  const [isLoading, setIsLoading] = useState(true);
-  const [apiError, setApiError] = useState(null);
+  const { state, report } = useAuditReport("static");
 
-  useEffect(() => {
-    let isMounted = true;
+  const data = useMemo(
+    () => (report ? mapReportToStaticAnalysis(report) : null),
+    [report]
+  );
 
-    async function loadStaticAnalysis() {
-      try {
-        setIsLoading(true);
-        setApiError(null);
-
-        const report = await getFinalAssessment();
-
-        if (isMounted) {
-          setData(mapReportToStaticAnalysis(report));
-        }
-      } catch (error) {
-        if (isMounted) {
-          setApiError(error.message);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadStaticAnalysis();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  if (state !== "ready") {
+    return (
+      <main className="static-analysis-page">
+        <AuditStatusNotice state={state} stage="static" />
+      </main>
+    );
+  }
 
 
   const changedParameters =
@@ -253,42 +234,6 @@ export default function StaticAnalysis() {
 
   return (
     <main className="static-analysis-page">
-
-      {/* API STATUS */}
-
-      {apiError && (
-        <div
-          role="alert"
-          style={{
-            padding: "12px 16px",
-            marginBottom: "20px",
-            border: "1px solid #B96943",
-            color: "#8D4930",
-            background: "#F5E8DF",
-            fontSize: "13px",
-          }}
-        >
-          Unable to retrieve the latest static analysis report.
-          Displaying available reference data.
-          <br />
-          <span>{apiError}</span>
-        </div>
-      )}
-
-      {isLoading && (
-        <div
-          role="status"
-          style={{
-            padding: "8px 0",
-            marginBottom: "12px",
-            fontSize: "12px",
-            opacity: 0.7,
-          }}
-        >
-          Synchronizing weight analysis evidence...
-        </div>
-      )}
-
 
       {/* HERO */}
 
@@ -874,11 +819,7 @@ export default function StaticAnalysis() {
         <span>MODELAUDIT · STATIC WEIGHT ANALYSIS</span>
 
         <span>
-          {apiError
-            ? "USING REFERENCE DATA"
-            : isLoading
-              ? "SYNCHRONIZING"
-              : "LIVE REPORT DATA"}
+          LIVE REPORT DATA · SELECTED AUDIT
         </span>
       </footer>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   Activity,
@@ -20,11 +20,11 @@ import {
 } from "lucide-react";
 
 import {
-  getReports,
-  getFinalAssessment,
-  getReport,
-  getHtmlReportUrl,
+  getAuditStageReport,
+  getAuditHtmlReportUrl,
 } from "../services/api";
+import AuditStatusNotice from "../components/common/AuditStatusNotice";
+import { useAuditReport } from "../hooks/useAuditSelection";
 
 
 const evidenceConfiguration = [
@@ -81,27 +81,6 @@ function SectionHeading({ index, eyebrow, title, description }) {
 }
 
 
-function formatBytes(bytes) {
-  if (!bytes) return "0 KB";
-
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  }
-
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-
-function formatDate(date) {
-  if (!date) return "Not available";
-
-  return new Date(date).toLocaleString("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
-
 function formatReportName(name) {
   return name
     .replace(/\.json$/i, "")
@@ -155,84 +134,20 @@ function ReportArtifact({
 
 
 export default function Reports() {
-  const [assessment, setAssessment] = useState(null);
-  const [reports, setReports] = useState([]);
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
   const [selectedReport, setSelectedReport] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState("");
 
 
-  // --------------------------------------------------
-  // LOAD LIVE BACKEND DATA
-  // --------------------------------------------------
+  const {
+    state,
+    report: assessment,
+    auditId,
+    stageReports,
+    htmlAvailable,
+  } = useAuditReport("final");
 
-  async function loadReports() {
-    setLoading(true);
-    setError("");
-
-    try {
-      const [reportList, finalAssessment] = await Promise.all([
-        getReports(),
-        getFinalAssessment(),
-      ]);
-
-      setReports(reportList.reports || []);
-      setAssessment(finalAssessment);
-
-    } catch (err) {
-      console.error("Unable to load reports:", err);
-
-      setError(
-        err.message || "Unable to retrieve ModelAudit reports."
-      );
-
-    } finally {
-      setLoading(false);
-    }
-  }
-
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function fetchInitialReports() {
-      try {
-        const [reportList, finalAssessment] = await Promise.all([
-          getReports(),
-          getFinalAssessment(),
-        ]);
-
-        if (cancelled) return;
-
-        setReports(reportList.reports || []);
-        setAssessment(finalAssessment);
-
-      } catch (err) {
-        if (cancelled) return;
-
-        console.error("Unable to load reports:", err);
-
-        setError(
-          err.message || "Unable to retrieve ModelAudit reports."
-        );
-
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchInitialReports();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const reports = stageReports.filter((item) => item.available);
 
 
   // --------------------------------------------------
@@ -386,17 +301,21 @@ export default function Reports() {
   // REPORT PREVIEW
   // --------------------------------------------------
 
-  async function openReportPreview(reportName) {
+  async function openReportPreview(stage) {
     setSelectedReport(null);
     setPreviewLoading(true);
     setPreviewError("");
 
     try {
-      const response = await getReport(reportName);
+      const stageReport = stageReports.find(
+        (item) => item.stage === stage
+      );
+
+      const data = await getAuditStageReport(auditId, stage);
 
       setSelectedReport({
-        name: reportName,
-        data: response.data,
+        name: stageReport?.filename || `${stage}.json`,
+        data,
       });
 
     } catch (err) {
@@ -409,7 +328,7 @@ export default function Reports() {
 
   function openHtmlReport() {
     window.open(
-      getHtmlReportUrl(),
+      getAuditHtmlReportUrl(auditId),
       "_blank",
       "noopener,noreferrer"
     );
@@ -417,10 +336,10 @@ export default function Reports() {
 
 
   // --------------------------------------------------
-  // LOADING STATE
+  // NO DATA (no audit, still running, failed, API error)
   // --------------------------------------------------
 
-  if (loading) {
+  if (state !== "ready") {
     return (
       <main className="reports-page">
         <header className="reports-header">
@@ -433,46 +352,7 @@ export default function Reports() {
           </div>
         </header>
 
-        <SectionLoading />
-      </main>
-    );
-  }
-
-
-  // --------------------------------------------------
-  // ERROR STATE
-  // --------------------------------------------------
-
-  if (error) {
-    return (
-      <main className="reports-page">
-        <header className="reports-header">
-          <div>
-            <div className="reports-breadcrumb">
-              MODEL AUDIT <span>/</span> REPORTING
-            </div>
-
-            <h1>Reports & Evidence</h1>
-          </div>
-        </header>
-
-        <div className="reports-error">
-          <CircleAlert size={25} />
-
-          <div>
-            <h3>Unable to retrieve assessment data</h3>
-            <p>{error}</p>
-
-            <button
-              type="button"
-              onClick={loadReports}
-              className="reports-retry-button"
-            >
-              <RefreshCw size={15} />
-              Retry connection
-            </button>
-          </div>
-        </div>
+        <AuditStatusNotice state={state} stage="final" />
       </main>
     );
   }
@@ -512,7 +392,7 @@ export default function Reports() {
 
               <span>RESEARCH RECORD</span>
 
-              <strong>MA–001</strong>
+              <strong>{auditId.slice(0, 8).toUpperCase()}</strong>
             </div>
           </div>
         </div>
@@ -944,7 +824,7 @@ export default function Reports() {
             </div>
 
             <span className="reports-archive-location">
-              reports/ · {reports.length} JSON files
+              reports/audit_runs/{auditId.slice(0, 8)}… · {reports.length} JSON files
             </span>
 
           </div>
@@ -956,20 +836,22 @@ export default function Reports() {
             description="Structured assessment, evidence, limitations, and supplementary results."
             format="JSON"
             action={() =>
-              openReportPreview("final_modelaudit_report.json")
+              openReportPreview("final")
             }
             actionLabel="Preview"
           />
 
 
-          <ReportArtifact
-            icon={FileText}
-            title="Human-Readable Assessment"
-            description="Formatted report for reviewing the final ModelAudit findings."
-            format="HTML"
-            action={openHtmlReport}
-            actionLabel="Open report"
-          />
+          {htmlAvailable && (
+            <ReportArtifact
+              icon={FileText}
+              title="Human-Readable Assessment"
+              description="Formatted report for reviewing the final ModelAudit findings."
+              format="HTML"
+              action={openHtmlReport}
+              actionLabel="Open report"
+            />
+          )}
 
 
           <div className="reports-archive-divider">
@@ -981,7 +863,7 @@ export default function Reports() {
 
             <div
               className="reports-file-row"
-              key={report.name}
+              key={report.stage}
             >
 
               <div className="reports-file-icon">
@@ -991,12 +873,10 @@ export default function Reports() {
 
               <div className="reports-file-info">
 
-                <h4>{formatReportName(report.name)}</h4>
+                <h4>{formatReportName(report.filename)}</h4>
 
                 <p>
-                  {formatBytes(report.size_bytes)}
-                  {" · "}
-                  Modified {formatDate(report.modified_at)}
+                  {report.filename}
                 </p>
 
               </div>
@@ -1005,8 +885,8 @@ export default function Reports() {
               <button
                 type="button"
                 className="reports-file-action"
-                onClick={() => openReportPreview(report.name)}
-                aria-label={`Preview ${report.name}`}
+                onClick={() => openReportPreview(report.stage)}
+                aria-label={`Preview ${report.filename}`}
               >
                 Preview
                 <ArrowUpRight size={15} />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 
 import {
   Activity,
@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 
 import { auditData } from "../data/auditData";
-import { getFinalAssessment } from "../services/api";
+import AuditStatusNotice from "../components/common/AuditStatusNotice";
+import { useAuditReport } from "../hooks/useAuditSelection";
 import { getChangedBlockIndices } from "../utils/activationLayers";
 
 
@@ -244,45 +245,20 @@ function mapReportToActivation(report) {
 
 
 export default function ActivationAnalysis() {
-  const [activation, setActivation] = useState({
-    ...auditData.activation,
-    changedLayers: [],
-    changedLayerCount: 0,
-  });
+  const { state, report } = useAuditReport("activation");
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [apiError, setApiError] = useState(null);
+  const activation = useMemo(
+    () => (report ? mapReportToActivation(report) : null),
+    [report]
+  );
 
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadActivationData() {
-      try {
-        setIsLoading(true);
-        setApiError(null);
-
-        const report = await getFinalAssessment();
-
-        if (isMounted) {
-          setActivation(mapReportToActivation(report));
-        }
-      } catch (error) {
-        if (isMounted) {
-          setApiError(error.message);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadActivationData();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  if (state !== "ready") {
+    return (
+      <main className="activation-page">
+        <AuditStatusNotice state={state} stage="activation" />
+      </main>
+    );
+  }
 
 
   const changedLayers = activation.changedLayers ?? [];
@@ -293,42 +269,6 @@ export default function ActivationAnalysis() {
 
   return (
     <main className="activation-page">
-
-      {/* API STATUS */}
-
-      {apiError && (
-        <div
-          role="alert"
-          style={{
-            padding: "12px 16px",
-            marginBottom: "20px",
-            border: "1px solid #B96943",
-            color: "#8D4930",
-            background: "#F5E8DF",
-            fontSize: "13px",
-          }}
-        >
-          Unable to retrieve the latest activation analysis.
-          Displaying available reference data.
-          <br />
-          <span>{apiError}</span>
-        </div>
-      )}
-
-      {isLoading && (
-        <div
-          role="status"
-          style={{
-            padding: "8px 0",
-            marginBottom: "12px",
-            fontSize: "12px",
-            opacity: 0.7,
-          }}
-        >
-          Synchronizing activation evidence...
-        </div>
-      )}
-
 
       {/* HERO */}
 
@@ -608,11 +548,7 @@ export default function ActivationAnalysis() {
         <span>MODELAUDIT · ACTIVATION ANALYSIS</span>
 
         <span>
-          {apiError
-            ? "USING REFERENCE DATA"
-            : isLoading
-              ? "SYNCHRONIZING"
-              : "LIVE REPORT DATA"}
+          LIVE REPORT DATA · SELECTED AUDIT
         </span>
       </footer>
 

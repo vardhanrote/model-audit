@@ -133,6 +133,14 @@ export async function getAuditReports(auditId) {
   return request(`/api/audits/${encodeURIComponent(auditId)}/reports`);
 }
 
+export async function getAuditStageReport(auditId, stage) {
+  const response = await request(
+    `/api/audits/${encodeURIComponent(auditId)}/reports/${encodeURIComponent(stage)}`
+  );
+
+  return response.data;
+}
+
 export function getAuditHtmlReportUrl(auditId) {
   return `${API_BASE_URL}/api/audits/${encodeURIComponent(auditId)}/reports/html`;
 }
