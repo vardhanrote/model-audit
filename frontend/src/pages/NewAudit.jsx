@@ -38,6 +38,7 @@ import {
 
 import {
   ACTIVE_AUDIT_STORAGE_KEY,
+  getRiskSummary,
   POLL_INTERVAL_MS,
   RUN_STAGES,
   buildAuditPayload,
@@ -253,6 +254,7 @@ function AuditRunPanel({
   const completed = status === "COMPLETED";
   const failed = status === "FAILED";
   const htmlEnabled = audit?.configuration?.generate_html !== false;
+  const riskSummary = getRiskSummary(audit);
 
   return (
     <div className="new-audit-panel">
@@ -355,12 +357,12 @@ function AuditRunPanel({
             <span>RESULT</span>
           </div>
 
-          {audit?.result?.overall_score !== undefined && (
+          {riskSummary && (
             <p>
               Overall risk score{" "}
-              <strong>{audit.result.overall_score}</strong>
-              {audit.result.classification && (
-                <> · {audit.result.classification}</>
+              <strong>{riskSummary.score}</strong>
+              {riskSummary.classification && (
+                <> · {riskSummary.classification}</>
               )}
             </p>
           )}

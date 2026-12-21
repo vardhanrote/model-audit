@@ -20,6 +20,23 @@ export const POLL_INTERVAL_MS = 2000;
 
 export const ACTIVE_AUDIT_STORAGE_KEY = "modelaudit.activeAuditId";
 
+// Score and band of a finished audit. The API keeps them under
+// result.risk_assessment (api/services/audit_executor.py).
+// Returns null when there is no numeric score, for example when
+// no stage produced evidence and the score is None.
+export function getRiskSummary(audit) {
+  const risk = audit?.result?.risk_assessment;
+  const score = risk?.overall_score;
+
+  if (typeof score !== "number" || !Number.isFinite(score)) return null;
+
+  return {
+    score,
+    classification:
+      typeof risk.classification === "string" ? risk.classification : null,
+  };
+}
+
 export function isTerminalStatus(status) {
   return TERMINAL_STATUSES.includes(String(status || "").toUpperCase());
 }

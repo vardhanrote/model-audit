@@ -6,6 +6,7 @@ import {
   buildAuditPayload,
   currentStageIndex,
   describeStages,
+  getRiskSummary,
   isTerminalStatus,
 } from "./auditRun.js";
 
@@ -121,4 +122,35 @@ test("describeStages marks everything done when completed", () => {
     "done",
     "done",
   ]);
+});
+
+test("getRiskSummary reads the score from result.risk_assessment", () => {
+  const audit = {
+    status: "COMPLETED",
+    result: {
+      risk_assessment: { overall_score: 41.5, classification: "MODERATE" },
+    },
+  };
+
+  assert.deepEqual(getRiskSummary(audit), {
+    score: 41.5,
+    classification: "MODERATE",
+  });
+});
+
+test("getRiskSummary keeps a score of 0", () => {
+  const audit = { result: { risk_assessment: { overall_score: 0 } } };
+
+  assert.deepEqual(getRiskSummary(audit), { score: 0, classification: null });
+});
+
+test("getRiskSummary returns null without a numeric score", () => {
+  assert.equal(getRiskSummary(null), null);
+  assert.equal(getRiskSummary({ result: null }), null);
+  // The old, wrong location is not read.
+  assert.equal(getRiskSummary({ result: { overall_score: 12 } }), null);
+  assert.equal(
+    getRiskSummary({ result: { risk_assessment: { overall_score: null } } }),
+    null
+  );
 });

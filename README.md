@@ -193,6 +193,8 @@ npm run lint
 
 `npm test` runs the helper tests in `src/utils/*.test.js` with Node's built-in test runner.
 
+The same checks run on GitHub for every push and pull request (`.github/workflows/ci.yml`). CI installs the Python dependencies without torch and transformers, so the torch-only tests are skipped there.
+
 ## Documentation
 
 - [docs/running-an-audit.md](docs/running-an-audit.md): beginner guide from New Audit to reading the report
@@ -205,3 +207,11 @@ npm run lint
 - Risk scores are heuristic and not calibrated probabilities. A low score does not establish that a model is safe.
 - The probe sets are small: 5 activation prompts, 8 behavioral prompts and 4 trigger cases.
 - Only one audit runs at a time.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, test and submit a change, and [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
+## License
+
+No license has been chosen yet, so all rights are reserved by the author. Ask before reusing the code.

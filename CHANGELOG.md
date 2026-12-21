@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to ModelAudit are listed here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-21
+
+First tagged version of the research prototype: a FastAPI backend, the analysis engine and a React dashboard that run a full base-versus-candidate audit locally.
+
+### Added
+
+- **API** (phase 2): per-audit report routes `GET /api/audits/{id}/reports`, `/reports/{stage}` and `/reports/html`, and `POST /api/audits/{id}/recover` to restore a failed audit from its saved reports. Audits left QUEUED or RUNNING when the server stopped are marked FAILED and interrupted on the next start.
+- **New Audit page** (phase 3): checks the model paths through the API, starts the audit, follows its progress every 2 seconds with a stage list, survives a page reload, offers recovery after a failure and links to the HTML report.
+- **Audit selector** (phase 4): every page shows the audit picked in the top bar (newest completed by default, remembered between visits, or chosen with a `?audit=<id>` link) and reads that audit's own reports.
+- **Report tables** (phase 5): the HTML report lists modified tensors and prompts with different responses. Model Inspection shows the configuration and SHA-256 fingerprints from the integrity report.
+- **Tests** (phase 6): pipeline, service and executor tests that run without torch, and Node tests for the page data mapping. 155 backend tests pass and 3 torch-only tests skip without torch; 43 frontend tests pass.
+- **Documentation** (phase 7): new README, `docs/running-an-audit.md`, `docs/api.md` and `docs/architecture.md`.
+- **CI and project files** (phase 8): GitHub Actions workflow for the Python tests and the frontend lint, tests and build; `CONTRIBUTING.md`; this changelog.
+
+### Changed
+
+- Severity labels use one scale everywhere: LOW, MODERATE, HIGH, CRITICAL, or UNKNOWN when there is no score (phase 1).
+- Pages show "Not available" for missing report fields instead of built-in sample numbers and model names. Model names come from the base and candidate folder names (phase 5).
+- Audit ids must be UUIDs (phase 2).
+- Dependencies now list torch, transformers 4.56+, FastAPI, pydantic, uvicorn, PyYAML, and pytest with httpx2 for tests (phases 1 and 2).
+
+### Fixed
+
+- The behavioral evidence counted differences incorrectly (phase 1).
+- Activation layers were shown one block off in the dashboard (phase 1).
+- Explanations said evidence was available for stages that were skipped, and the HTML report always said "No trigger signals" (phase 3).
+- The New Audit result card never showed the overall risk score, because it read the score from the wrong field (phase 8).
+
+[Unreleased]: https://github.com/vardhanrote/model-audit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/vardhanrote/model-audit/releases/tag/v0.1.0
