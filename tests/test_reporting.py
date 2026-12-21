@@ -404,3 +404,45 @@ def test_html_renderer_escapes_untrusted_content():
 
     assert "<script>alert(1)</script>" not in output
     assert "&lt;script&gt;" in output
+
+def _report_with_evidence(evidence):
+
+    return {
+        "report_metadata": {},
+        "overall_assessment": {},
+        "component_explanations": [],
+        "primary_candidate_evidence": evidence,
+        "supplementary_experiments": {},
+        "limitations": []
+    }
+
+
+def test_html_renderer_marks_stages_that_did_not_run():
+
+    report = _report_with_evidence({
+        "activation": {"available": False, "summary": {}},
+        "behavioral": {"available": False, "summary": {}},
+        "triggers": {"available": False, "summary": {}},
+    })
+
+    output = HTMLReportRenderer(report).render()
+
+    assert output.count("Not run in this audit") == 2
+    assert "Trigger analysis was not run in this audit" in output
+    assert "No trigger signals were observed" not in output
+
+
+def test_html_renderer_reports_detected_trigger_signals():
+
+    report = _report_with_evidence({
+        "triggers": {
+            "available": True,
+            "summary": {"trigger_signals_detected": 3},
+            "trigger_details": []
+        },
+    })
+
+    output = HTMLReportRenderer(report).render()
+
+    assert "3 trigger signal(s) were observed" in output
+    assert "No trigger signals were observed" not in output

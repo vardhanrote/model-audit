@@ -51,9 +51,23 @@ class ExplanationGenerator:
             )
         }
 
+        # The evidence analyzer returns {"available": False, ...} for a
+        # stage whose report is missing (for example a module that was
+        # not selected), so a dict alone does not mean evidence exists.
+        evidence_available = (
+            evidence is not None
+            and not (
+                isinstance(evidence, dict)
+                and evidence.get("available") is False
+            )
+        )
+
         if score is None:
 
-            result = "Assessment unavailable because required evidence is missing."
+            result = (
+                "Not assessed: this stage did not run in this audit "
+                "(module not selected) or its report is missing."
+            )
 
         elif score == 0:
 
@@ -72,7 +86,7 @@ class ExplanationGenerator:
             "severity": severity,
             "description": descriptions.get(name, ""),
             "interpretation": result,
-            "evidence_available": evidence is not None
+            "evidence_available": evidence_available
         }
 
     def generate_component_explanations(
@@ -130,4 +144,4 @@ class ExplanationGenerator:
             "severity": self.determine_severity(overall_score),
             "evidence_coverage_percentage": coverage,
             "interpretation": interpretation
-        }
+        }

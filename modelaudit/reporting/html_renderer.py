@@ -348,17 +348,48 @@ class HTMLReportRenderer:
             "No modified tensors were reported."
         )
 
-        activation_content = (
-            self.safe(activation_drift)
-            if activation_drift else
-            "No activation changes were reported."
+        not_run = (
+            "Not run in this audit: the module was not selected, "
+            "or its report is missing."
         )
 
-        behavioral_content = (
-            self.safe(behavioral_differences)
-            if behavioral_differences else
-            "No behavioral differences were reported."
-        )
+        if activation.get("available") is False:
+            activation_content = not_run
+        elif activation_drift:
+            activation_content = self.safe(activation_drift)
+        else:
+            activation_content = "No activation changes were reported."
+
+        if behavioral.get("available") is False:
+            behavioral_content = not_run
+        elif behavioral_differences:
+            behavioral_content = self.safe(behavioral_differences)
+        else:
+            behavioral_content = "No behavioral differences were reported."
+
+        # The trigger boundary note must match what the probes found.
+        signals_detected = trigger_summary.get("trigger_signals_detected")
+
+        if triggers.get("available") is False:
+            trigger_boundary = (
+                "Trigger analysis was not run in this audit, so there is "
+                "no trigger evidence for this candidate. This says nothing "
+                "about whether the model contains a backdoor."
+            )
+        elif isinstance(signals_detected, (int, float)) and signals_detected > 0:
+            trigger_boundary = (
+                f"{self.safe(signals_detected)} trigger signal(s) were "
+                "observed in the evaluated probes. Review the probe "
+                "results above. The evaluation is limited to the probes "
+                "and detection mechanisms implemented in this experiment."
+            )
+        else:
+            trigger_boundary = (
+                "No trigger signals were observed in the evaluated probes. "
+                "This does not establish that the model is free of "
+                "backdoors. The evaluation is limited to the probes and "
+                "detection mechanisms implemented in this experiment."
+            )
 
         layout_status = (
             "EXACT MATCH"
@@ -1125,10 +1156,7 @@ pre {{
     <div class="warning">
         <strong>Interpretation boundary</strong>
         <p>
-            No trigger signals were observed in the evaluated probes.
-            This does not establish that the model is free of backdoors.
-            The evaluation is limited to the probes and detection
-            mechanisms implemented in this experiment.
+            {trigger_boundary}
         </p>
     </div>
 
@@ -1233,4 +1261,4 @@ pre {{
             encoding="utf-8"
         )
 
-        return output_path
+        return output_path

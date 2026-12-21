@@ -72,6 +72,21 @@ def test_missing_evidence_explanation(generator):
     assert result["evidence_available"] is False
 
 
+def test_unavailable_evidence_explanation(generator):
+
+    # The evidence analyzer reports a skipped or missing stage as a
+    # dict with available=False, not as None.
+    result = generator.explain_component(
+        "activation",
+        None,
+        {"available": False, "summary": {}}
+    )
+
+    assert result["severity"] == "UNKNOWN"
+    assert result["evidence_available"] is False
+    assert "did not run" in result["interpretation"]
+
+
 def test_overall_explanation(generator):
 
     result = generator.generate_overall_explanation(
