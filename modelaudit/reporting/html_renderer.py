@@ -102,6 +102,63 @@ class HTMLReportRenderer:
 
         return cards or '<p class="empty">No component explanations available.</p>'
 
+    def records_table(self, records, columns=None):
+        """Render a list of report records as an HTML table.
+
+        columns is a list of (key, label, decimals) tuples; decimals is
+        None for text. Without columns, the keys of the records are used.
+        Plain values (not dicts) are shown in a single "Value" column.
+        """
+        if not records:
+            return '<p class="empty">No records.</p>'
+
+        if not all(isinstance(item, dict) for item in records):
+            records = [{"value": item} for item in records]
+            columns = columns or [("value", "Value", None)]
+
+        if columns is None:
+            keys = []
+            for item in records:
+                for key in item:
+                    if key not in keys:
+                        keys.append(key)
+            columns = [
+                (key, key.replace("_", " ").capitalize(), None)
+                for key in keys
+            ]
+
+        header = "".join(
+            f"<th>{self.safe(label)}</th>" for _, label, _ in columns
+        )
+
+        rows = ""
+
+        for item in records:
+            cells = ""
+
+            for key, _, decimals in columns:
+                value = item.get(key)
+
+                if decimals is not None and isinstance(
+                    value, (int, float)
+                ) and not isinstance(value, bool):
+                    cell = self.number(value, decimals=decimals)
+                else:
+                    cell = self.safe(value)
+
+                cells += f"<td>{cell}</td>"
+
+            rows += f"<tr>{cells}</tr>"
+
+        return f"""
+        <div class="table-wrap">
+            <table>
+                <thead><tr>{header}</tr></thead>
+                <tbody>{rows}</tbody>
+            </table>
+        </div>
+        """
+
     def trigger_table(self, triggers):
         details = triggers.get("trigger_details", [])
 
@@ -343,9 +400,16 @@ class HTMLReportRenderer:
             """
 
         modified_tensor_content = (
-            self.safe(modified_tensors)
+            self.records_table(modified_tensors, [
+                ("tensor_name", "Tensor", None),
+                ("changed_parameters", "Changed parameters", 0),
+                ("total_parameters", "Total parameters", 0),
+                ("changed_percentage", "Changed %", 4),
+                ("relative_change", "Relative change", 4),
+                ("delta_frobenius_norm", "Delta norm", 4),
+            ])
             if modified_tensors else
-            "No modified tensors were reported."
+            '<p class="empty">No modified tensors were reported.</p>'
         )
 
         not_run = (
@@ -353,19 +417,29 @@ class HTMLReportRenderer:
             "or its report is missing."
         )
 
+        not_run_html = f'<p class="empty">{not_run}</p>'
+
         if activation.get("available") is False:
-            activation_content = not_run
+            activation_content = not_run_html
         elif activation_drift:
-            activation_content = self.safe(activation_drift)
+            activation_content = self.records_table(activation_drift)
         else:
-            activation_content = "No activation changes were reported."
+            activation_content = (
+                '<p class="empty">No activation changes were reported.</p>'
+            )
 
         if behavioral.get("available") is False:
-            behavioral_content = not_run
+            behavioral_content = not_run_html
         elif behavioral_differences:
-            behavioral_content = self.safe(behavioral_differences)
+            behavioral_content = self.records_table(behavioral_differences, [
+                ("prompt_id", "Prompt", None),
+                ("category", "Category", None),
+                ("description", "Difference", None),
+            ])
         else:
-            behavioral_content = "No behavioral differences were reported."
+            behavioral_content = (
+                '<p class="empty">No behavioral differences were reported.</p>'
+            )
 
         # The trigger boundary note must match what the probes found.
         signals_detected = trigger_summary.get("trigger_signals_detected")
@@ -1097,7 +1171,7 @@ pre {{
         </div>
 
         <h3>Modified Tensor Records</h3>
-        <pre>{modified_tensor_content}</pre>
+        {modified_tensor_content}
 
     </div>
 
@@ -1114,7 +1188,7 @@ pre {{
         </div>
 
         <h3>Layers with Activation Changes</h3>
-        <pre>{activation_content}</pre>
+        {activation_content}
 
     </div>
 
@@ -1131,7 +1205,7 @@ pre {{
         </div>
 
         <h3>Behavioral Differences</h3>
-        <pre>{behavioral_content}</pre>
+        {behavioral_content}
 
     </div>
 

@@ -11,17 +11,27 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { auditData } from "../data/auditData";
 import AuditStatusNotice from "../components/common/AuditStatusNotice";
-import { useAuditReport } from "../hooks/useAuditSelection";
+import {
+  useAuditReport,
+  useModelInfo,
+  useStageReport,
+} from "../hooks/useAuditSelection";
+import {
+  NOT_AVAILABLE,
+  countParameters,
+  display,
+} from "../utils/reportData";
 
 
-const layers = Array.from({ length: 24 }, (_, index) => ({
-  id: index,
-  name: `model.layers.${index}`,
-  attention: "self_attn",
-  mlp: "mlp",
-}));
+function buildLayers(layerCount) {
+  return Array.from({ length: layerCount ?? 0 }, (_, index) => ({
+    id: index,
+    name: `model.layers.${index}`,
+    attention: "self_attn",
+    mlp: "mlp",
+  }));
+}
 
 
 const tensorGroups = [
@@ -53,10 +63,6 @@ const tensorGroups = [
 ];
 
 
-const BASE_FINGERPRINT =
-  "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342";
-
-
 function InspectionHeading({ eyebrow, title, description }) {
   return (
     <div className="inspection-heading">
@@ -79,14 +85,23 @@ function MetadataItem({ label, value }) {
 
 
 function TransformerArchitecture({
+  layers,
   selectedLayer,
   setSelectedLayer,
 }) {
+  if (layers.length === 0) {
+    return (
+      <div className="inspection-architecture">
+        <p>Layer count not available in this audit&apos;s reports.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="inspection-architecture">
       <div className="inspection-architecture-labels">
         <span>INPUT EMBEDDING</span>
-        <span>24 TRANSFORMER BLOCKS</span>
+        <span>{layers.length} TRANSFORMER BLOCKS</span>
         <span>OUTPUT HEAD</span>
       </div>
 
@@ -140,32 +155,19 @@ function mapReportToInspection(report) {
   return {
     available: integrityData.available ?? false,
 
-    tensorsCompared:
-      integrityData.base_tensor_count ??
-      auditData.integrity.tensorsCompared,
+    tensorsCompared: integrityData.base_tensor_count ?? null,
 
-    matchingTensors:
-      integrityData.matching_tensor_count ??
-      auditData.integrity.matchingTensors,
+    matchingTensors: integrityData.matching_tensor_count ?? null,
 
-    missingTensors:
-      integrityData.missing_tensors ??
-      auditData.integrity.missingTensors,
+    missingTensors: integrityData.missing_tensors ?? null,
 
-    additionalTensors:
-      integrityData.additional_tensors ??
-      auditData.integrity.additionalTensors,
+    additionalTensors: integrityData.additional_tensors ?? null,
 
-    shapeMismatches:
-      integrityData.shape_mismatches ?? 0,
+    shapeMismatches: integrityData.shape_mismatches ?? null,
 
-    exactLayoutMatch:
-      integrityData.exact_layout_match ??
-      auditData.assessment.exactLayoutMatch,
+    exactLayoutMatch: integrityData.exact_layout_match ?? null,
 
-    candidateTensorCount:
-      integrityData.candidate_tensor_count ??
-      auditData.integrity.tensorsCompared,
+    candidateTensorCount: integrityData.candidate_tensor_count ?? null,
 
     classification:
       assessment.classification ?? "UNAVAILABLE",
@@ -178,7 +180,14 @@ export default function ModelInspection() {
 
   const [activeCheckpoint, setActiveCheckpoint] = useState("base");
 
-  const { state, report } = useAuditReport("integrity");
+  const { state, report, auditId } = useAuditReport("integrity");
+  const model = useModelInfo();
+  const layers = useMemo(() => buildLayers(model.layerCount), [model.layerCount]);
+
+  // Parameter count is only in the static analysis report.
+  const { data: staticReport, loading: staticLoading } =
+    useStageReport("static");
+  const parameterCount = countParameters(staticReport);
 
   const inspection = useMemo(
     () => (report ? mapReportToInspection(report) : null),
@@ -194,25 +203,25 @@ export default function ModelInspection() {
   }
 
 
-  const {
-    model,
-  } = auditData;
+  const selectedLayerData = layers[selectedLayer] ?? {
+    name: NOT_AVAILABLE,
+  };
 
-  const selectedLayerData = layers[selectedLayer];
-
-  const checkpointName =
+  const checkpoint =
     activeCheckpoint === "base"
       ? model.base
       : model.candidate;
 
+  const checkpointName = display(checkpoint.name);
+
   const matchingPercentage =
-    inspection.tensorsCompared > 0
+    inspection.tensorsCompared > 0 && inspection.matchingTensors !== null
       ? (
           (inspection.matchingTensors /
             inspection.tensorsCompared) *
           100
         ).toFixed(1)
-      : "0.0";
+      : "—";
 
 
   return (
@@ -244,7 +253,9 @@ export default function ModelInspection() {
 
             <span>MODEL FINGERPRINT</span>
 
-            <strong>MA / 001</strong>
+            <strong title={auditId}>
+              {auditId ? auditId.slice(0, 8).toUpperCase() : NOT_AVAILABLE}
+            </strong>
           </div>
         </div>
       </header>
@@ -285,7 +296,7 @@ export default function ModelInspection() {
           <span />
           {inspection.available
             ? "LIVE INTEGRITY EVIDENCE"
-            : "REFERENCE DATA"}
+            : "INTEGRITY EVIDENCE NOT AVAILABLE"}
         </div>
       </section>
 
@@ -302,14 +313,14 @@ export default function ModelInspection() {
             <span className="inspection-eyebrow">
               {activeCheckpoint === "base"
                 ? "BASE MODEL"
-                : "SYNTHETIC CANDIDATE"}
+                : "CANDIDATE MODEL"}
             </span>
 
             <h2>{checkpointName}</h2>
 
             <p>
-              {model.architecture} architecture ·
-              Open-weight transformer model
+              {display(checkpoint.architecture ?? model.architecture)} ·{" "}
+              {display(checkpoint.path)}
             </p>
           </div>
         </div>
@@ -318,9 +329,11 @@ export default function ModelInspection() {
           <span>CHECKPOINT COMPARISON</span>
 
           <strong>
-            {inspection.exactLayoutMatch
-              ? "STRUCTURALLY MATCHED"
-              : "STRUCTURAL DIFFERENCE"}
+            {inspection.exactLayoutMatch === null
+              ? NOT_AVAILABLE
+              : inspection.exactLayoutMatch
+                ? "STRUCTURALLY MATCHED"
+                : "STRUCTURAL DIFFERENCE"}
           </strong>
         </div>
       </section>
@@ -338,42 +351,46 @@ export default function ModelInspection() {
         <div className="inspection-metadata-grid">
           <MetadataItem
             label="ARCHITECTURE"
-            value={model.architecture}
+            value={display(model.architecture)}
           />
 
           <MetadataItem
             label="PARAMETERS"
-            value={`${(model.parameters / 1e6).toFixed(2)}M`}
+            value={
+              staticLoading
+                ? "Loading…"
+                : display(parameterCount, (value) => `${(value / 1e6).toFixed(2)}M`)
+            }
           />
 
           <MetadataItem
             label="BASE TENSORS"
-            value={inspection.tensorsCompared.toLocaleString()}
+            value={display(inspection.tensorsCompared, (v) => v.toLocaleString())}
           />
 
           <MetadataItem
             label="CANDIDATE TENSORS"
-            value={inspection.candidateTensorCount.toLocaleString()}
+            value={display(inspection.candidateTensorCount, (v) => v.toLocaleString())}
           />
 
           <MetadataItem
             label="TRANSFORMER LAYERS"
-            value={model.layers}
+            value={display(model.layerCount)}
           />
 
           <MetadataItem
             label="PRECISION"
-            value={model.precision}
+            value={display(model.precision)}
           />
 
           <MetadataItem
             label="MODEL FAMILY"
-            value="Qwen2"
+            value={display(model.modelType)}
           />
 
           <MetadataItem
             label="SHAPE MISMATCHES"
-            value={inspection.shapeMismatches}
+            value={display(inspection.shapeMismatches)}
           />
         </div>
       </section>
@@ -385,7 +402,7 @@ export default function ModelInspection() {
         <InspectionHeading
           eyebrow="02 · ARCHITECTURE EXPLORER"
           title="Transformer anatomy"
-          description="Explore the 24 transformer blocks. Select an individual block to inspect its structural position."
+          description={`Explore the ${display(model.layerCount)} transformer blocks. Select an individual block to inspect its structural position.`}
         />
 
         <div className="inspection-architecture-card">
@@ -395,7 +412,7 @@ export default function ModelInspection() {
                 COMPUTATIONAL GRAPH
               </span>
 
-              <h3>Qwen2 transformer stack</h3>
+              <h3>{display(model.architecture)} transformer stack</h3>
             </div>
 
             <div className="inspection-architecture-legend">
@@ -412,6 +429,7 @@ export default function ModelInspection() {
           </div>
 
           <TransformerArchitecture
+            layers={layers}
             selectedLayer={selectedLayer}
             setSelectedLayer={setSelectedLayer}
           />
@@ -470,14 +488,14 @@ export default function ModelInspection() {
             </span>
 
             <h3>
-              {inspection.matchingTensors} of{" "}
-              {inspection.tensorsCompared} tensors matched
+              {display(inspection.matchingTensors)} of{" "}
+              {display(inspection.tensorsCompared)} tensors matched
             </h3>
 
             <p>
-              {inspection.missingTensors} missing,{" "}
-              {inspection.additionalTensors} additional and{" "}
-              {inspection.shapeMismatches} shape mismatches.
+              {display(inspection.missingTensors)} missing,{" "}
+              {display(inspection.additionalTensors)} additional and{" "}
+              {display(inspection.shapeMismatches)} shape mismatches.
             </p>
           </div>
 
@@ -490,23 +508,27 @@ export default function ModelInspection() {
         <div className="inspection-integrity-grid">
           <div>
             <span>Matching tensors</span>
-            <strong>{inspection.matchingTensors}</strong>
+            <strong>{display(inspection.matchingTensors)}</strong>
           </div>
 
           <div>
             <span>Missing tensors</span>
-            <strong>{inspection.missingTensors}</strong>
+            <strong>{display(inspection.missingTensors)}</strong>
           </div>
 
           <div>
             <span>Additional tensors</span>
-            <strong>{inspection.additionalTensors}</strong>
+            <strong>{display(inspection.additionalTensors)}</strong>
           </div>
 
           <div>
             <span>Layout compatibility</span>
             <strong>
-              {inspection.exactLayoutMatch ? "EXACT" : "DIFFERENT"}
+              {inspection.exactLayoutMatch === null
+                ? NOT_AVAILABLE
+                : inspection.exactLayoutMatch
+                  ? "EXACT"
+                  : "DIFFERENT"}
             </strong>
           </div>
         </div>
@@ -560,25 +582,36 @@ export default function ModelInspection() {
         <InspectionHeading
           eyebrow="05 · CHECKPOINT IDENTITY"
           title="Cryptographic fingerprint"
-          description="A recorded digest used to identify the inspected base checkpoint."
+          description="The SHA-256 digest recorded for the selected checkpoint during the integrity self-check."
         />
 
         <div className="inspection-fingerprint-card">
           <div className="inspection-fingerprint-heading">
             <Fingerprint size={20} />
 
-            <span>BASE CHECKPOINT · SHA-256</span>
+            <span>
+              {activeCheckpoint === "base" ? "BASE" : "CANDIDATE"}{" "}
+              CHECKPOINT · SHA-256
+            </span>
           </div>
 
-          <code>{BASE_FINGERPRINT}</code>
+          <code>{display(checkpoint.hash)}</code>
 
           <div className="inspection-fingerprint-footer">
             <span>
               <CheckCircle2 size={14} />
-              Recorded during base checkpoint self-check
+              {checkpoint.hashFile
+                ? `${checkpoint.hashFile}${
+                    checkpoint.hashFileCount > 1
+                      ? ` (1 of ${checkpoint.hashFileCount} files)`
+                      : ""
+                  }`
+                : "Not recorded in this audit's integrity report"}
             </span>
 
-            <span>64 HEX CHARACTERS</span>
+            <span>
+              {checkpoint.hash ? `${checkpoint.hash.length} HEX CHARACTERS` : ""}
+            </span>
           </div>
         </div>
       </section>
@@ -597,14 +630,14 @@ export default function ModelInspection() {
           </span>
 
           <p>
-            This page combines verified checkpoint metadata with
-            live structural comparison evidence from the consolidated
-            report. The checkpoint selector changes the displayed
-            identity, while the integrity measurements represent the
-            comparison between both checkpoints. The architecture
-            explorer is based on the inspected Qwen2 configuration.
-            Individual tensor browsing and candidate fingerprint
-            retrieval are not yet exposed by the API.
+            This page combines checkpoint metadata from the audit&apos;s
+            integrity self-check with structural comparison evidence
+            from the consolidated report. The checkpoint selector
+            changes the displayed identity and fingerprint, while the
+            integrity measurements represent the comparison between
+            both checkpoints. The architecture explorer uses the layer
+            count from the checkpoint configuration. Individual tensor
+            browsing is not yet exposed by the API.
           </p>
         </div>
       </section>
@@ -623,7 +656,8 @@ export default function ModelInspection() {
         </div>
 
         <span>
-          MODEL STRUCTURE · QWEN2 · 24 LAYERS
+          MODEL STRUCTURE · {display(model.modelType, (v) => String(v).toUpperCase())}{" "}
+          · {display(model.layerCount)} LAYERS
         </span>
       </footer>
 

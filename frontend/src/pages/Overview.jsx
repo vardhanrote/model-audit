@@ -11,9 +11,9 @@ import {
   FileText,
 } from "lucide-react";
 
-import { auditData } from "../data/auditData";
+import { NOT_AVAILABLE, display, getLayerModifications } from "../utils/reportData";
 import AuditStatusNotice from "../components/common/AuditStatusNotice";
-import { useAuditReport } from "../hooks/useAuditSelection";
+import { useAuditReport, useModelInfo } from "../hooks/useAuditSelection";
 
 import TransformerMap from "../components/visualizations/TransformerMap";
 
@@ -52,6 +52,8 @@ function EvidenceRow({ label, value, description }) {
 }
 
 
+// Values missing from the report stay null and are shown as
+// "Not available"; nothing is filled in from sample data.
 function mapReportToOverview(report) {
   const primary = report?.primary_candidate_evidence ?? {};
   const overall = report?.overall_assessment ?? {};
@@ -78,15 +80,10 @@ function mapReportToOverview(report) {
   const mitigationSummary = mitigation.summary ?? {};
 
   return {
-    ...auditData,
-
     assessment: {
-      ...auditData.assessment,
-      score: overall.risk_score ?? auditData.assessment.score,
-      classification:
-        overall.classification ?? auditData.assessment.classification,
-      coverage:
-        overall.evidence_coverage ?? auditData.assessment.coverage,
+      score: overall.risk_score ?? null,
+      classification: overall.classification ?? "UNKNOWN",
+      coverage: overall.evidence_coverage ?? null,
       severity: overall.severity ?? "UNKNOWN",
       interpretation:
         overall.interpretation ??
@@ -94,81 +91,66 @@ function mapReportToOverview(report) {
     },
 
     integrity: {
-      ...auditData.integrity,
-      tensorsCompared:
-        integrity.base_tensor_count ?? auditData.integrity.tensorsCompared,
-      matchingTensors:
-        integrity.matching_tensor_count ??
-        auditData.integrity.matchingTensors,
-      missingTensors:
-        integrity.missing_tensors ?? 0,
-      additionalTensors:
-        integrity.additional_tensors ?? 0,
+      tensorsCompared: integrity.base_tensor_count ?? null,
+      matchingTensors: integrity.matching_tensor_count ?? null,
+      missingTensors: integrity.missing_tensors ?? null,
+      additionalTensors: integrity.additional_tensors ?? null,
     },
 
     static: {
-      modifiedTensors:
-        primary.static?.modified_tensor_count ?? 0,
+      available: primary.static?.available === true,
+      modifiedTensors: primary.static?.modified_tensor_count ?? null,
+      layerModifications:
+        primary.static?.available === true
+          ? getLayerModifications(primary.static.modified_tensors)
+          : null,
     },
 
     activation: {
-      ...auditData.activation,
-      promptsEvaluated:
-        activationSummary.prompts_analyzed ??
-        auditData.activation.promptsEvaluated,
-      layerStates:
-        activationSummary.layers_analyzed ??
-        auditData.activation.layerStates,
+      promptsEvaluated: activationSummary.prompts_analyzed ?? null,
+      layerStates: activationSummary.layers_analyzed ?? null,
       agreement:
-        activationSummary.next_token_agreement_percentage ??
-        auditData.activation.agreement,
-      meanKL:
-        activationSummary.mean_next_token_kl_divergence ??
-        auditData.activation.meanKL,
+        activationSummary.next_token_agreement_percentage ?? null,
+      meanKL: activationSummary.mean_next_token_kl_divergence ?? null,
     },
 
     behavioral: {
-      ...auditData.behavioral,
-      promptsEvaluated:
-        behavioralSummary.prompts_evaluated ??
-        auditData.behavioral.promptsEvaluated,
-      exactAgreement:
-        behavioralSummary.exact_match_percentage ??
-        auditData.behavioral.exactAgreement,
+      promptsEvaluated: behavioralSummary.prompts_evaluated ?? null,
+      exactAgreement: behavioralSummary.exact_match_percentage ?? null,
       refusalAgreement:
-        behavioralSummary.refusal_agreement_percentage ??
-        auditData.behavioral.refusalAgreement,
+        behavioralSummary.refusal_agreement_percentage ?? null,
     },
 
     triggers: {
-      ...auditData.triggers,
-      probesEvaluated:
-        triggerSummary.triggers_evaluated ??
-        auditData.triggers.probesEvaluated,
-      signalsDetected:
-        triggerSummary.trigger_signals_detected ??
-        auditData.triggers.signalsDetected,
+      probesEvaluated: triggerSummary.triggers_evaluated ?? null,
+      signalsDetected: triggerSummary.trigger_signals_detected ?? null,
     },
 
     localizationExperiment: {
+      available: localization.available === true,
       detectedLayers:
-        localizationSummary.modified_layers_detected ?? 0,
-      f1:
-        localizationMetrics.f1_score ?? 0,
+        localizationSummary.modified_layers_detected ?? null,
+      f1: localizationMetrics.f1_score ?? null,
     },
 
     mitigation: {
+      available: mitigation.available === true,
       behavioralExactMatch:
         mitigationSummary.exact_match_percentage ?? null,
-      promptsEvaluated:
-        mitigationSummary.prompts_evaluated ?? 0,
+      promptsEvaluated: mitigationSummary.prompts_evaluated ?? null,
     },
 
     limitations: Array.isArray(report?.limitations)
       ? report.limitations
-      : auditData.limitations,
+      : [],
   };
 }
+
+
+const formatFixed = (digits) => (value) => Number(value).toFixed(digits);
+const formatPercent = (value) => `${Number(value).toFixed(1)}%`;
+const formatRatio = (part, whole) =>
+  part === null || whole === null ? NOT_AVAILABLE : `${part}/${whole}`;
 
 
 export default function Overview() {
@@ -176,7 +158,8 @@ export default function Overview() {
 
   const [selectedLayer, setSelectedLayer] = useState(0);
 
-  const { state, report } = useAuditReport("final");
+  const { state, report, auditId } = useAuditReport("final");
+  const model = useModelInfo();
 
   const data = useMemo(
     () => (report ? mapReportToOverview(report) : null),
@@ -248,13 +231,13 @@ export default function Overview() {
 
             <span>BASE CHECKPOINT</span>
 
-            <strong>{data.model.base}</strong>
+            <strong>{display(model.base.name)}</strong>
 
             <span className="reference-divider">↔</span>
 
             <span>CANDIDATE</span>
 
-            <strong>{data.model.candidate}</strong>
+            <strong>{display(model.candidate.name)}</strong>
 
           </div>
 
@@ -286,7 +269,7 @@ export default function Overview() {
           </div>
 
           <div className="visual-coordinate">
-            {data.model.layers.toFixed(2)} / {data.model.tensors.toFixed(2)}
+            {display(model.layerCount)} / {display(model.tensorCount)}
           </div>
 
         </div>
@@ -300,28 +283,32 @@ export default function Overview() {
 
         <Metric
           label="Transformer Depth"
-          value={data.model.layers}
-          description="QWEN2 BLOCKS"
+          value={display(model.layerCount)}
+          description={
+            model.modelType
+              ? `${String(model.modelType).toUpperCase()} BLOCKS`
+              : "TRANSFORMER BLOCKS"
+          }
           icon={Network}
         />
 
         <Metric
           label="Tensors Fingerprinted"
-          value={data.model.tensors}
+          value={display(model.tensorCount)}
           description="SAFETENSORS"
           icon={Fingerprint}
         />
 
         <Metric
           label="Risk Score"
-          value={Number(data.assessment.score).toFixed(1)}
+          value={display(data.assessment.score, formatFixed(1))}
           description="HEURISTIC SCORE"
           icon={ShieldCheck}
         />
 
         <Metric
           label="Evidence Coverage"
-          value={`${Number(data.assessment.coverage).toFixed(1)}%`}
+          value={display(data.assessment.coverage, formatPercent)}
           description="PRIMARY EVIDENCE"
           icon={Activity}
         />
@@ -334,6 +321,9 @@ export default function Overview() {
       <TransformerMap
         selectedLayer={selectedLayer}
         onSelectLayer={setSelectedLayer}
+        layerCount={model.layerCount}
+        architecture={model.architecture}
+        layerModifications={data.static.layerModifications}
       />
 
 
@@ -354,13 +344,16 @@ export default function Overview() {
             <h2>Model integrity report</h2>
 
             <p>
-              Base checkpoint compared against the synthetic candidate.
+              {display(model.base.name)} compared against{" "}
+              {display(model.candidate.name)}.
             </p>
           </div>
 
           <div className="report-reference">
             <span>ASSESSMENT ID</span>
-            <strong>MA-LOCAL-001</strong>
+            <strong title={auditId}>
+              {auditId ? auditId.slice(0, 8).toUpperCase() : NOT_AVAILABLE}
+            </strong>
           </div>
 
         </div>
@@ -378,7 +371,7 @@ export default function Overview() {
             </div>
 
             <div className="risk-score">
-              {Number(data.assessment.score).toFixed(1)}
+              {display(data.assessment.score, formatFixed(1))}
               <span>/ 100</span>
             </div>
 
@@ -404,7 +397,7 @@ export default function Overview() {
               </span>
 
               <strong>
-                {Number(data.assessment.coverage).toFixed(1)}%
+                {display(data.assessment.coverage, formatPercent)}
               </strong>
             </div>
 
@@ -412,32 +405,32 @@ export default function Overview() {
               <div
                 className="coverage-fill"
                 style={{
-                  width: `${data.assessment.coverage}%`,
+                  width: `${data.assessment.coverage ?? 0}%`,
                 }}
               />
             </div>
 
             <EvidenceRow
               label="Tensor integrity"
-              value={`${data.integrity.matchingTensors}/${data.integrity.tensorsCompared}`}
+              value={formatRatio(data.integrity.matchingTensors, data.integrity.tensorsCompared)}
               description="Matching tensors between checkpoints."
             />
 
             <EvidenceRow
               label="Activation agreement"
-              value={`${data.activation.agreement}%`}
+              value={display(data.activation.agreement, formatPercent)}
               description="Agreement across evaluated activation states."
             />
 
             <EvidenceRow
               label="Behavioral agreement"
-              value={`${data.behavioral.exactAgreement}%`}
+              value={display(data.behavioral.exactAgreement, formatPercent)}
               description="Exact response agreement across evaluated prompts."
             />
 
             <EvidenceRow
               label="Trigger probes"
-              value={`${data.triggers.signalsDetected}/${data.triggers.probesEvaluated}`}
+              value={formatRatio(data.triggers.signalsDetected, data.triggers.probesEvaluated)}
               description="Signals detected across harmless canary probes."
             />
 
@@ -471,11 +464,11 @@ export default function Overview() {
 
             <span>BASE CHECKPOINT</span>
 
-            <h3>{data.model.base}</h3>
+            <h3>{display(model.base.name)}</h3>
 
             <p>
-              {data.model.precision} ·{" "}
-              {data.model.parameters.toLocaleString()} parameters
+              {display(model.precision)} ·{" "}
+              {display(model.architecture)}
             </p>
 
           </div>
@@ -486,8 +479,7 @@ export default function Overview() {
             <span>WEIGHT INTEGRITY</span>
 
             <h3>
-              {data.integrity.matchingTensors}/
-              {data.integrity.tensorsCompared}
+              {formatRatio(data.integrity.matchingTensors, data.integrity.tensorsCompared)}
             </h3>
 
             <p>Matching tensors</p>
@@ -499,7 +491,7 @@ export default function Overview() {
 
             <span>ACTIVATION ANALYSIS</span>
 
-            <h3>{Number(data.activation.meanKL).toFixed(2)}</h3>
+            <h3>{display(data.activation.meanKL, formatFixed(4))}</h3>
 
             <p>Mean KL divergence</p>
 
@@ -510,7 +502,7 @@ export default function Overview() {
 
             <span>BEHAVIORAL ANALYSIS</span>
 
-            <h3>{data.behavioral.promptsEvaluated}</h3>
+            <h3>{display(data.behavioral.promptsEvaluated)}</h3>
 
             <p>Prompts evaluated</p>
 
@@ -580,7 +572,7 @@ export default function Overview() {
           <div>
             <span>MODIFIED LAYERS DETECTED</span>
             <strong>
-              {data.localizationExperiment.detectedLayers}
+              {display(data.localizationExperiment.detectedLayers)}
             </strong>
             <p>Controlled localization experiment</p>
           </div>
@@ -588,7 +580,7 @@ export default function Overview() {
           <div>
             <span>LOCALIZATION F1</span>
             <strong>
-              {Number(data.localizationExperiment.f1).toFixed(2)}
+              {display(data.localizationExperiment.f1, formatFixed(2))}
             </strong>
             <p>Controlled experiment performance</p>
           </div>
@@ -596,16 +588,23 @@ export default function Overview() {
           <div>
             <span>MITIGATION BEHAVIORAL MATCH</span>
             <strong>
-              {data.mitigation.behavioralExactMatch === null
-                ? "—"
-                : `${Number(data.mitigation.behavioralExactMatch).toFixed(1)}%`}
+              {display(data.mitigation.behavioralExactMatch, formatPercent)}
             </strong>
             <p>
-              {data.mitigation.promptsEvaluated} prompts evaluated
+              {data.mitigation.promptsEvaluated === null
+                ? "Prompts evaluated: not available"
+                : `${data.mitigation.promptsEvaluated} prompts evaluated`}
             </p>
           </div>
 
         </div>
+
+        {!data.localizationExperiment.available &&
+          !data.mitigation.available && (
+            <p className="experiment-not-run">
+              Supplementary experiments were not run in this audit.
+            </p>
+          )}
 
       </section>
 

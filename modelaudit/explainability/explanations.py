@@ -73,6 +73,15 @@ class ExplanationGenerator:
 
             result = "No risk indicators were observed in the available evaluation."
 
+        elif severity == "LOW":
+
+            # A small non-zero score (for example 0.2/100 from a tiny KL
+            # divergence) is a measured difference, not a risk indicator.
+            result = (
+                f"Minor differences were measured, within the LOW band. "
+                f"The component received a heuristic score of {score}/100."
+            )
+
         else:
 
             result = (

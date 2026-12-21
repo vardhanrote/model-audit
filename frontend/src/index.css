@@ -8762,3 +8762,59 @@ a.new-audit-back-button {
 .sidebar-link:focus-visible .sidebar-tooltip {
   opacity: 1;
 }
+
+/* --------------------------------------------------
+   REPORT RECORD TABLES (phase 5)
+   Simple tables for record lists from the audit report,
+   e.g. modified tensors and behavioural differences.
+-------------------------------------------------- */
+
+.report-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #d9d4c8;
+  background: var(--chalk);
+}
+
+.report-table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+}
+
+.report-table th {
+  padding: 14px 12px;
+  text-align: left;
+  font-family: "Red Hat Mono", monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #99968a;
+  font-weight: 400;
+  border-bottom: 1px solid #d9d4c8;
+}
+
+.report-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e0dbcf;
+  font-size: 12px;
+  color: var(--text);
+  vertical-align: top;
+}
+
+.report-table td.mono {
+  font-family: "Red Hat Mono", monospace;
+  font-size: 11px;
+  word-break: break-all;
+}
+
+.report-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.report-table-empty,
+.experiment-not-run {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 12px 0 0;
+}

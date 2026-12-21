@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 
-const ROWS = 4;
+import { NOT_AVAILABLE } from "../../utils/reportData";
+
 const COLS = 6;
 
 const getPosition = (index) => ({
@@ -8,32 +9,70 @@ const getPosition = (index) => ({
   y: 65 + Math.floor(index / COLS) * 85,
 });
 
+// layerCount and architecture come from the audit's integrity report.
+// layerModifications is { [block]: { tensors, changedParameters } } from
+// the static analysis evidence, or null when that evidence is missing.
 export default function TransformerMap({
   selectedLayer,
   onSelectLayer,
+  layerCount,
+  architecture,
+  layerModifications,
 }) {
+  const count = Number.isInteger(layerCount) && layerCount > 0 ? layerCount : 0;
+  const rows = Math.ceil(count / COLS);
+
   const connections = useMemo(() => {
     const lines = [];
 
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < count; i++) {
       const row = Math.floor(i / COLS);
       const col = i % COLS;
 
-      if (col < COLS - 1) {
+      if (col < COLS - 1 && i + 1 < count) {
         lines.push([i, i + 1]);
       }
 
-      if (row < ROWS - 1) {
+      if (row < rows - 1 && i + COLS < count) {
         lines.push([i, i + COLS]);
       }
 
-      if (row < ROWS - 1 && col < COLS - 1) {
+      if (row < rows - 1 && col < COLS - 1 && i + COLS + 1 < count) {
         lines.push([i, i + COLS + 1]);
       }
     }
 
     return lines;
-  }, []);
+  }, [count, rows]);
+
+  const modifications = layerModifications ?? {};
+  const modifiedCount = Object.keys(modifications).length;
+  const selected = modifications[selectedLayer];
+
+  const statusLabel = layerModifications === null
+    ? "WEIGHT EVIDENCE NOT AVAILABLE"
+    : modifiedCount === 0
+      ? "BASELINE ALIGNED"
+      : `${modifiedCount} BLOCKS MODIFIED`;
+
+  const architectureLabel = architecture ?? "Architecture not available";
+
+  if (count === 0) {
+    return (
+      <section className="architecture-panel">
+        <div className="architecture-heading">
+          <div>
+            <span className="eyebrow">NEURAL INSPECTION CHAMBER</span>
+            <h2>Transformer architecture</h2>
+            <p>
+              {architectureLabel} · layer count not available in this
+              audit's reports
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="architecture-panel">
@@ -42,22 +81,22 @@ export default function TransformerMap({
         <div>
           <span className="eyebrow">NEURAL INSPECTION CHAMBER</span>
           <h2>Transformer architecture</h2>
-          <p>Qwen2 · 24 sequential transformer blocks</p>
+          <p>{architectureLabel} · {count} sequential transformer blocks</p>
         </div>
 
         <div className="architecture-status">
           <span className="status-dot" />
-          BASELINE ALIGNED
+          {statusLabel}
         </div>
       </div>
 
       <div className="architecture-visual">
 
         <svg
-          viewBox="0 0 1020 400"
+          viewBox={`0 0 1020 ${145 + (rows - 1) * 85}`}
           className="architecture-svg"
           role="img"
-          aria-label="Interactive visualization of 24 Qwen2 transformer layers"
+          aria-label={`Interactive visualization of ${count} transformer layers`}
         >
 
           <defs>
@@ -89,15 +128,16 @@ export default function TransformerMap({
             );
           })}
 
-          {Array.from({ length: 24 }, (_, index) => {
+          {Array.from({ length: count }, (_, index) => {
             const position = getPosition(index);
-            const selected = selectedLayer === index;
+            const isSelected = selectedLayer === index;
+            const isModified = Boolean(modifications[index]);
 
             return (
               <g
                 key={index}
                 className={`architecture-node ${
-                  selected ? "selected" : ""
+                  isSelected ? "selected" : ""
                 }`}
                 onClick={() => onSelectLayer(index)}
                 role="button"
@@ -126,6 +166,7 @@ export default function TransformerMap({
                   cy={position.y}
                   r="15"
                   className="node-core"
+                  style={isModified ? { fill: "#A84432" } : undefined}
                 />
 
                 <text
@@ -155,7 +196,9 @@ export default function TransformerMap({
           </span>
 
           <span>
-            24 / 24 layers
+            {modifiedCount > 0
+              ? `${modifiedCount} / ${count} blocks with modified weights`
+              : `${count} / ${count} layers`}
           </span>
         </div>
 
@@ -181,18 +224,32 @@ export default function TransformerMap({
 
           <div>
             <span>BASE / CANDIDATE</span>
-            <strong>MATCH</strong>
+            <strong>
+              {layerModifications === null
+                ? NOT_AVAILABLE
+                : selected
+                  ? "MODIFIED"
+                  : "MATCH"}
+            </strong>
           </div>
 
           <div>
-            <span>TENSOR DIFFERENCE</span>
-            <strong>0</strong>
+            <span>CHANGED PARAMETERS</span>
+            <strong>
+              {layerModifications === null
+                ? NOT_AVAILABLE
+                : (selected?.changedParameters ?? 0).toLocaleString()}
+            </strong>
           </div>
 
           <div>
             <span>STATUS</span>
-            <strong className="verified-text">
-              BASELINE ALIGNED
+            <strong className={selected ? undefined : "verified-text"}>
+              {layerModifications === null
+                ? NOT_AVAILABLE
+                : selected
+                  ? `${selected.tensors.length} TENSORS CHANGED`
+                  : "BASELINE ALIGNED"}
             </strong>
           </div>
 

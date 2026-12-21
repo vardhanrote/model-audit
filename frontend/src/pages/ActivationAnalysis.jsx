@@ -12,13 +12,14 @@ import {
   ShieldAlert,
 } from "lucide-react";
 
-import { auditData } from "../data/auditData";
 import AuditStatusNotice from "../components/common/AuditStatusNotice";
-import { useAuditReport } from "../hooks/useAuditSelection";
+import {
+  useAuditReport,
+  useModelInfo,
+  useStageReport,
+} from "../hooks/useAuditSelection";
 import { getChangedBlockIndices } from "../utils/activationLayers";
-
-
-const layerCount = auditData.model.layers;
+import { NOT_AVAILABLE, display, isPresent } from "../utils/reportData";
 
 
 function SectionHeading({ index, eyebrow, title, description }) {
@@ -36,7 +37,19 @@ function SectionHeading({ index, eyebrow, title, description }) {
 }
 
 
-function ActivationLayerMap({ changedLayers }) {
+function ActivationLayerMap({ changedLayers, layerCount }) {
+  if (!layerCount) {
+    return (
+      <div className="activation-layer-map">
+        <span className="activation-map-note">
+          Layer count not available in this audit&apos;s reports.
+          {changedLayers.length > 0 &&
+            ` Reported activation changes in blocks: ${changedLayers.join(", ")}.`}
+        </span>
+      </div>
+    );
+  }
+
   const layers = Array.from({ length: layerCount }, (_, index) => index);
 
   return (
@@ -125,6 +138,14 @@ function MetricCard({ label, value, suffix, description, icon: Icon }) {
 
 
 function AgreementVisual({ agreement }) {
+  if (!isPresent(agreement)) {
+    return (
+      <div className="agreement-visual">
+        <p>Top-1 agreement: {NOT_AVAILABLE}.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="agreement-visual">
       <div className="agreement-ring">
@@ -153,6 +174,14 @@ function AgreementVisual({ agreement }) {
 
 
 function DivergenceVisual({ meanKL }) {
+  if (!isPresent(meanKL)) {
+    return (
+      <div className="divergence-visual">
+        <p>Mean KL divergence: {NOT_AVAILABLE}.</p>
+      </div>
+    );
+  }
+
   const divergence = Number(meanKL);
   const normalizedWidth = Math.min(
     Math.max(divergence * 100, 0),
@@ -196,14 +225,14 @@ function DivergenceVisual({ meanKL }) {
       <p>
         {divergence === 0
           ? "Mean KL divergence was zero in the evaluated comparison, indicating matching recorded output distributions for this experiment."
-          : "A non-zero mean KL divergence was measured. Further investigation is needed to understand the extent and significance of the observed distribution differences."}
+          : "A non-zero mean KL divergence was measured. The research interpretation below weighs it against the layer-level evidence and the component score."}
       </p>
     </div>
   );
 }
 
 
-function mapReportToActivation(report) {
+function mapReportToActivation(report, layerCount) {
   const activation =
     report?.primary_candidate_evidence?.activation ?? {};
 
@@ -214,30 +243,20 @@ function mapReportToActivation(report) {
 
   const changedLayers = getChangedBlockIndices(
     rawChangedLayers,
-    layerCount
+    layerCount ?? Number.POSITIVE_INFINITY
+  );
+
+  const explanation = (report?.component_explanations ?? []).find(
+    (item) => item?.component === "activation"
   );
 
   return {
-    ...auditData.activation,
-
     available: activation.available ?? false,
-
-    promptsEvaluated:
-      summary.prompts_analyzed ??
-      auditData.activation.promptsEvaluated,
-
-    layerStates:
-      summary.layers_analyzed ??
-      auditData.activation.layerStates,
-
-    agreement:
-      summary.next_token_agreement_percentage ??
-      auditData.activation.agreement,
-
-    meanKL:
-      summary.mean_next_token_kl_divergence ??
-      auditData.activation.meanKL,
-
+    promptsEvaluated: summary.prompts_analyzed ?? null,
+    layerStates: summary.layers_analyzed ?? null,
+    agreement: summary.next_token_agreement_percentage ?? null,
+    meanKL: summary.mean_next_token_kl_divergence ?? null,
+    severity: explanation?.severity ?? null,
     changedLayers,
     changedLayerCount: rawChangedLayers.length,
   };
@@ -246,10 +265,14 @@ function mapReportToActivation(report) {
 
 export default function ActivationAnalysis() {
   const { state, report } = useAuditReport("activation");
+  const model = useModelInfo();
+  const layerCount = model.layerCount;
+  const { data: stageReport } = useStageReport("activation");
+  const executionDevice = stageReport?.metadata?.execution_device;
 
   const activation = useMemo(
-    () => (report ? mapReportToActivation(report) : null),
-    [report]
+    () => (report ? mapReportToActivation(report, layerCount) : null),
+    [report, layerCount]
   );
 
   if (state !== "ready") {
@@ -263,8 +286,16 @@ export default function ActivationAnalysis() {
 
   const changedLayers = activation.changedLayers ?? [];
 
-  const agreement = Number(activation.agreement);
-  const meanKL = Number(activation.meanKL);
+  const agreement = activation.agreement;
+  const meanKL = activation.meanKL;
+
+  // A near-zero divergence with no changed layers and a LOW component
+  // score is a minor measured difference, not a finding to investigate.
+  const noDrift = Number(meanKL) === 0 && changedLayers.length === 0;
+  const minorDrift =
+    !noDrift &&
+    changedLayers.length === 0 &&
+    activation.severity === "LOW";
 
 
   return (
@@ -294,17 +325,21 @@ export default function ActivationAnalysis() {
           <div className="activation-hero-meta">
             <div>
               <span>BASE CHECKPOINT</span>
-              <strong>{auditData.model.base}</strong>
+              <strong>{display(model.base.name)}</strong>
             </div>
 
             <div>
               <span>CANDIDATE</span>
-              <strong>{auditData.model.candidate}</strong>
+              <strong>{display(model.candidate.name)}</strong>
             </div>
 
             <div>
               <span>EXECUTION</span>
-              <strong>CPU / LOCAL</strong>
+              <strong>
+                {executionDevice
+                  ? `${String(executionDevice).toUpperCase()} / LOCAL`
+                  : NOT_AVAILABLE}
+              </strong>
             </div>
           </div>
         </div>
@@ -348,15 +383,15 @@ export default function ActivationAnalysis() {
         </div>
 
         <span>
-          {activation.promptsEvaluated} prompts evaluated
+          Prompts evaluated: {display(activation.promptsEvaluated)}
         </span>
 
         <span>
-          {activation.layerStates} recorded layer states
+          Recorded layer states: {display(activation.layerStates)}
         </span>
 
         <span>
-          {layerCount} transformer layers
+          Transformer layers: {display(layerCount)}
         </span>
       </section>
 
@@ -366,29 +401,29 @@ export default function ActivationAnalysis() {
       <section className="activation-metrics">
         <MetricCard
           label="Prompts evaluated"
-          value={activation.promptsEvaluated}
+          value={display(activation.promptsEvaluated)}
           description="Controlled evaluation inputs"
           icon={ScanEye}
         />
 
         <MetricCard
           label="Recorded states"
-          value={activation.layerStates}
+          value={display(activation.layerStates)}
           description="Activation observations"
           icon={Layers3}
         />
 
         <MetricCard
           label="Top-1 agreement"
-          value={agreement.toFixed(1)}
-          suffix="%"
+          value={display(agreement, (value) => Number(value).toFixed(1))}
+          suffix={isPresent(agreement) ? "%" : undefined}
           description="Matching top-ranked tokens"
           icon={CheckCircle2}
         />
 
         <MetricCard
           label="Mean KL divergence"
-          value={meanKL.toFixed(4)}
+          value={display(meanKL, (value) => Number(value).toFixed(4))}
           description="Measured distribution divergence"
           icon={Activity}
         />
@@ -402,7 +437,7 @@ export default function ActivationAnalysis() {
           index="01"
           eyebrow="LAYER-BY-LAYER INSPECTION"
           title="The activation landscape"
-          description="A structural view of the transformer's 24 layers. The map reflects the layer-level activation evidence available in the consolidated report."
+          description={`A structural view of the transformer's ${display(layerCount)} layers. The map reflects the layer-level activation evidence available in the consolidated report.`}
         />
 
         <div className="activation-panel">
@@ -422,6 +457,7 @@ export default function ActivationAnalysis() {
 
           <ActivationLayerMap
             changedLayers={changedLayers}
+            layerCount={layerCount}
           />
         </div>
       </section>
@@ -524,16 +560,20 @@ export default function ActivationAnalysis() {
           <span className="activation-eyebrow">RESEARCH INTERPRETATION</span>
 
           <h3>
-            {meanKL === 0 && changedLayers.length === 0
+            {noDrift
               ? "No activation drift observed in this evaluation."
-              : "Activation differences require investigation."}
+              : minorDrift
+                ? "Only minor activation differences were measured."
+                : "Activation differences require investigation."}
           </h3>
 
           <p>
             The evaluated base and candidate checkpoints showed
-            {meanKL === 0 && changedLayers.length === 0
+            {noDrift
               ? " matching reported activation measurements across the recorded prompt set."
-              : " measurable differences in the reported activation evidence."}
+              : minorDrift
+                ? " a small measured divergence with no layers flagged for activation changes (LOW component score)."
+                : " measurable differences in the reported activation evidence."}
             {" "}This result is limited to the tested inputs and measurement
             methodology. It does not establish that the underlying model
             is safe, unbiased, or free from hidden behaviours.

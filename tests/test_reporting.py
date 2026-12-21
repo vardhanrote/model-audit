@@ -446,3 +446,41 @@ def test_html_renderer_reports_detected_trigger_signals():
 
     assert "3 trigger signal(s) were observed" in output
     assert "No trigger signals were observed" not in output
+
+
+def test_html_renderer_shows_records_as_tables():
+
+    report = _report_with_evidence({
+        "static": {
+            "available": True,
+            "modified_tensor_count": 1,
+            "modified_tensors": [{
+                "tensor_name": "model.layers.3.self_attn.o_proj.weight",
+                "changed_parameters": 64,
+                "total_parameters": 802816,
+                "changed_percentage": 0.00797,
+                "relative_change": 0.2701,
+                "delta_frobenius_norm": 4.0004
+            }]
+        },
+        "behavioral": {
+            "available": True,
+            "summary": {},
+            "behavioral_differences": [{
+                "prompt_id": "GK001",
+                "category": "general_knowledge",
+                "description": "<b>differ</b>"
+            }]
+        },
+    })
+
+    output = HTMLReportRenderer(report).render()
+
+    assert "<th>Tensor</th>" in output
+    assert "802,816" in output
+    assert "<th>Prompt</th>" in output
+    assert "<td>GK001</td>" in output
+    # Raw JSON dumps are gone and record text is still escaped.
+    assert '"tensor_name"' not in output
+    assert "<b>differ</b>" not in output
+    assert "&lt;b&gt;differ&lt;/b&gt;" in output

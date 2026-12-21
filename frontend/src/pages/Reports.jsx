@@ -25,6 +25,7 @@ import {
 } from "../services/api";
 import AuditStatusNotice from "../components/common/AuditStatusNotice";
 import { useAuditReport } from "../hooks/useAuditSelection";
+import { display } from "../utils/reportData";
 
 
 const evidenceConfiguration = [
@@ -177,13 +178,13 @@ export default function Reports() {
 
   // Overall assessment
 
-  const riskScore = overall.risk_score ?? 0;
+  const riskScore = overall.risk_score ?? null;
 
   const classification =
     overall.classification ?? "UNKNOWN";
 
   const evidenceCoverage =
-    overall.evidence_coverage ?? 0;
+    overall.evidence_coverage ?? null;
 
   const interpretation =
     overall.interpretation ?? "";
@@ -253,14 +254,20 @@ export default function Reports() {
     static: staticDetail,
 
     activation:
-      `${activationSummary.prompts_analyzed ?? 0} prompts · ` +
-      `${activationSummary.layers_analyzed ?? 0} layer states`,
+      activation.available === false
+        ? "Not run in this audit"
+        : `${display(activationSummary.prompts_analyzed)} prompts · ` +
+          `${display(activationSummary.layers_analyzed)} layer states`,
 
     behavioral:
-      `${behavioralSummary.prompts_evaluated ?? 0} prompts evaluated`,
+      behavioral.available === false
+        ? "Not run in this audit"
+        : `${display(behavioralSummary.prompts_evaluated)} prompts evaluated`,
 
     triggers:
-      `${triggerSummary.triggers_evaluated ?? 0} probes evaluated`,
+      triggers.available === false
+        ? "Not run in this audit"
+        : `${display(triggerSummary.triggers_evaluated)} probes evaluated`,
   };
 
 
@@ -276,10 +283,10 @@ export default function Reports() {
     localization.available === true;
 
   const modifiedLayersDetected =
-    localizationSummary.modified_layers_detected ?? 0;
+    display(localizationSummary.modified_layers_detected);
 
   const localizationF1 =
-    localizationMetrics.f1_score ?? 0;
+    localizationMetrics.f1_score ?? null;
 
 
   // Supplementary mitigation experiment
@@ -291,10 +298,10 @@ export default function Reports() {
     mitigation.available === true;
 
   const mitigationPrompts =
-    mitigationSummary.prompts_evaluated ?? 0;
+    display(mitigationSummary.prompts_evaluated);
 
   const mitigationExactMatch =
-    mitigationSummary.exact_match_percentage ?? 0;
+    mitigationSummary.exact_match_percentage ?? null;
 
 
   // --------------------------------------------------
@@ -412,7 +419,7 @@ export default function Reports() {
           <div className="reports-score-row">
 
             <div className="reports-score">
-              {Number(riskScore).toFixed(1)}
+              {display(riskScore, (value) => Number(value).toFixed(1))}
             </div>
 
             <div className="reports-score-context">
@@ -443,7 +450,7 @@ export default function Reports() {
             <span>Evidence coverage</span>
 
             <strong>
-              {Number(evidenceCoverage).toFixed(1)}%
+              {display(evidenceCoverage, (value) => `${Number(value).toFixed(1)}%`)}
             </strong>
 
             <div className="reports-progress">
@@ -451,7 +458,7 @@ export default function Reports() {
                 style={{
                   width: `${Math.min(
                     100,
-                    Number(evidenceCoverage)
+                    Number(evidenceCoverage ?? 0)
                   )}%`,
                 }}
               />
@@ -682,7 +689,7 @@ export default function Reports() {
                 <span>Localization F1</span>
 
                 <strong>
-                  {Number(localizationF1).toFixed(2)}
+                  {display(localizationF1, (value) => Number(value).toFixed(2))}
                 </strong>
               </div>
 
@@ -772,7 +779,7 @@ export default function Reports() {
                 <span>Exact match</span>
 
                 <strong>
-                  {Number(mitigationExactMatch).toFixed(1)}%
+                  {display(mitigationExactMatch, (value) => `${Number(value).toFixed(1)}%`)}
                 </strong>
               </div>
 
@@ -1102,7 +1109,7 @@ export default function Reports() {
 
 
         <span>
-          END OF ASSESSMENT RECORD · VERSION {metadata.report_version || "1.1"}
+          END OF ASSESSMENT RECORD · VERSION {display(metadata.report_version)}
         </span>
 
       </footer>

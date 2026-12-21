@@ -38,12 +38,14 @@ const EMPTY_REPORTS = {
   key: "",
   stages: [],
   finalReport: null,
+  integrityReport: null,
   htmlAvailable: false,
   error: null,
 };
 
 // Loads the list of audits, keeps track of the selected one, and loads
-// the selected audit's stage list and final report for every page.
+// the selected audit's stage list, final report and integrity report
+// (base_self_check.json: model config and checkpoint hashes) for every page.
 export function AuditSelectionProvider({ children }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const linkedAuditId = searchParams.get(AUDIT_QUERY_PARAM) || "";
@@ -128,15 +130,22 @@ export function AuditSelectionProvider({ children }) {
         const listing = await getAuditReports(auditId);
         const stages = listing?.stages || [];
 
-        const finalReport = isStageAvailable(stages, "final")
-          ? await getAuditStageReport(auditId, "final")
-          : null;
+        const [finalReport, integrityReport] = await Promise.all([
+          isStageAvailable(stages, "final")
+            ? getAuditStageReport(auditId, "final")
+            : null,
+          // Model identity only; a missing file must not break the pages.
+          isStageAvailable(stages, "integrity")
+            ? getAuditStageReport(auditId, "integrity").catch(() => null)
+            : null,
+        ]);
 
         if (!cancelled) {
           setReports({
             key,
             stages,
             finalReport,
+            integrityReport,
             htmlAvailable: listing?.html_available === true,
             error: null,
           });
@@ -185,6 +194,7 @@ export function AuditSelectionProvider({ children }) {
       reload,
       stageReports: current.stages,
       finalReport: current.finalReport,
+      integrityReport: current.integrityReport,
       htmlAvailable: current.htmlAvailable,
       loading: auditsLoading || reportsLoading,
       error: auditList.error || current.error,

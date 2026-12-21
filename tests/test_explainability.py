@@ -59,6 +59,33 @@ def test_zero_risk_explanation(generator):
     assert "No risk indicators" in result["interpretation"]
 
 
+def test_small_low_score_is_not_a_risk_indicator(generator):
+
+    # A near-zero score (e.g. a tiny KL divergence) is a measured
+    # difference in the LOW band, not "risk indicators observed".
+    result = generator.explain_component(
+        "activation",
+        0.2,
+        {"available": True}
+    )
+
+    assert result["severity"] == "LOW"
+    assert "Minor differences" in result["interpretation"]
+    assert "Risk indicators were observed" not in result["interpretation"]
+
+
+def test_moderate_score_reports_risk_indicators(generator):
+
+    result = generator.explain_component(
+        "static",
+        27.01,
+        {"available": True}
+    )
+
+    assert result["severity"] == "MODERATE"
+    assert "Risk indicators were observed" in result["interpretation"]
+
+
 def test_missing_evidence_explanation(generator):
 
     result = generator.explain_component(
