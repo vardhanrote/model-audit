@@ -8818,3 +8818,54 @@ a.new-audit-back-button {
   color: var(--text-muted);
   margin: 12px 0 0;
 }
+
+/* --------------------------------------------------
+   SIDEBAR LAYOUT FIX
+   The sidebar stretched to the full page height and spread
+   its children with space-between, so on long pages the
+   icons sat in the middle of the page and scrolled away.
+   It also took up space in the flex row on top of
+   .main-content's margin-left, leaving an empty strip.
+   Pin it to the viewport, stack the icons from the top and
+   centre the logo in a header that lines up with the topbar.
+-------------------------------------------------- */
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  height: 100vh;
+  min-height: 0;
+  justify-content: flex-start;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 68px;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+  padding-top: 12px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 16px 0;
+  text-align: center;
+  color: #BCCABE;
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+@media (max-width: 720px) {
+  .main-content {
+    margin-left: 56px;
+  }
+}
