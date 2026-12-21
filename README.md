@@ -1,5 +1,7 @@
 # ModelAudit
 
+**Live demo:** [model-audit-phi.vercel.app](https://model-audit-phi.vercel.app) (read-only: browse two saved audits, no install needed)
+
 ModelAudit is a local research tool that compares an open-weight **base** language model with a fine-tuned **candidate** derived from it. It looks for evidence that the candidate was changed in ways worth reviewing: modified weights, shifted internal activations, different answers, and responses to hidden trigger phrases. The evidence is combined into a heuristic 0 to 100 risk score, an explanation of each component, and a JSON and HTML report.
 
 ModelAudit is a research prototype. A low score does not prove a model is safe.
@@ -16,6 +18,7 @@ ModelAudit is a research prototype. A low score does not prove a model is safe.
 - **Optional password**: set `MODELAUDIT_PASSWORD` and the web app asks for it before showing anything.
 - **Safe model folders**: audits can only read models from one models directory, picked from drop-downs.
 - **Logs**: audit progress, failures and requests are logged to the console and to `logs/modelaudit.log`.
+- **Read-only demo**: the web app can be built as a static site that shows saved audits without a backend. It is live at https://model-audit-phi.vercel.app.
 
 ## Project layout
 
@@ -230,6 +233,8 @@ The same checks run on GitHub for every push and pull request (`.github/workflow
 
 The frontend can be built as a static, read-only demo that needs no backend. It shows saved audits from `frontend/public/demo/` and works on free static hosting such as Vercel.
 
+The live demo is at **https://model-audit-phi.vercel.app**. It shows two real audits of Qwen2.5-0.5B against a test candidate: "Candidate Security" (all stages) and "Candidate Assessment" (activation, behavioral and trigger stages turned off). Pick one in the **AUDIT** drop-down in the top bar.
+
 In demo mode:
 
 - the API is never called; audits and reports are read from the demo files
@@ -259,7 +264,7 @@ Audit ids are the folder names in `reports/audit_runs/`. Commit the changed `fro
 
 ### Hosting the demo on Vercel
 
-`frontend/vercel.json` already sets the install command, the demo build (`npm run build:demo`), the output folder (`dist`) and a rewrite so page links such as `/reports` load the app. In Vercel, import the GitHub repository and set **Root Directory** to `frontend`. No environment variables are needed.
+`frontend/vercel.json` already sets the install command, the demo build (`npm run build:demo`), the output folder (`dist`) and a rewrite so page links such as `/reports` load the app. In Vercel, import the GitHub repository and set **Root Directory** to `frontend`. No environment variables are needed. Every push to `master` redeploys the site.
 
 ## Documentation
 
