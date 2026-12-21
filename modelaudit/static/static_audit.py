@@ -4,9 +4,7 @@ from pathlib import Path
 
 from safetensors import safe_open
 
-from modelaudit.static.delta import (
-    compare_models
-)
+from modelaudit.static.delta import compare_models
 
 from modelaudit.static.embed_outliers import (
     detect_embedding_outliers
@@ -39,32 +37,67 @@ def find_model_weights(model_dir):
 def run_static_audit(
     base_dir,
     candidate_dir,
-    output_path
+    output_path,
+    progress_callback=None
 ):
 
-    base_weights = find_model_weights(
-        base_dir
+    base_weights = find_model_weights(base_dir)
+
+    candidate_weights = find_model_weights(candidate_dir)
+
+    print(
+        "\n[1/3] Calculating tensor differences...",
+        flush=True
     )
 
-    candidate_weights = find_model_weights(
-        candidate_dir
-    )
+    def tensor_progress(index, total, name):
 
-    print("[1/3] Calculating tensor differences...")
+        percentage = index / total
+
+        if progress_callback:
+
+            progress_callback(
+                "STATIC_ANALYSIS",
+                f"Comparing tensor {index}/{total}: {name}",
+                15 + percentage * 10
+            )
 
     tensor_results = compare_models(
         base_weights,
-        candidate_weights
+        candidate_weights,
+        progress_callback=tensor_progress
     )
 
-    print("[2/3] Detecting embedding outliers...")
+    print(
+        "\n[2/3] Detecting embedding outliers...",
+        flush=True
+    )
+
+    if progress_callback:
+
+        progress_callback(
+            "STATIC_ANALYSIS",
+            "Detecting embedding outliers.",
+            27
+        )
 
     embedding_results = detect_embedding_outliers(
         base_weights,
         candidate_weights
     )
 
-    print("[3/3] Analyzing Transformer layers...")
+    print(
+        "\n[3/3] Analyzing Transformer layers...",
+        flush=True
+    )
+
+    if progress_callback:
+
+        progress_callback(
+            "STATIC_ANALYSIS",
+            "Analyzing Transformer layers.",
+            29
+        )
 
     layer_results = analyze_layers(
         tensor_results
@@ -111,10 +144,14 @@ def run_static_audit(
         encoding="utf-8"
     )
 
-    print("\nStatic analysis completed.")
+    print(
+        "\nStatic analysis completed.",
+        flush=True
+    )
 
     print(
-        f"Report saved to: {output_path.resolve()}"
+        f"Report saved to: {output_path.resolve()}",
+        flush=True
     )
 
     return report

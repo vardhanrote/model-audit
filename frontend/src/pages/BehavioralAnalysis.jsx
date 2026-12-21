@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 import {
   Activity,
   ArrowLeftRight,
@@ -10,6 +12,8 @@ import {
 } from "lucide-react";
 
 import { auditData } from "../data/auditData";
+import { getFinalAssessment } from "../services/api";
+
 
 function SectionHeading({ index, eyebrow, title, description }) {
   return (
@@ -24,6 +28,7 @@ function SectionHeading({ index, eyebrow, title, description }) {
     </div>
   );
 }
+
 
 function MetricCard({ label, value, suffix, description, icon: Icon }) {
   return (
@@ -43,7 +48,18 @@ function MetricCard({ label, value, suffix, description, icon: Icon }) {
   );
 }
 
-function AgreementComparison() {
+
+function formatPercentage(value) {
+  return Number(value).toFixed(1);
+}
+
+
+function AgreementComparison({
+  exactAgreement,
+  promptsEvaluated,
+}) {
+  const isExactMatch = Number(exactAgreement) === 100;
+
   return (
     <div className="behavior-agreement">
       <div className="behavior-agreement-header">
@@ -54,7 +70,7 @@ function AgreementComparison() {
 
         <span className="behavior-agreement-badge">
           <CheckCircle2 size={14} />
-          MATCHED
+          {isExactMatch ? "MATCHED" : "DIFFERENCES OBSERVED"}
         </span>
       </div>
 
@@ -65,7 +81,7 @@ function AgreementComparison() {
             <MessageSquare size={23} />
           </div>
           <strong>Base Model</strong>
-          <span>Qwen2.5-0.5B</span>
+          <span>{auditData.model.base}</span>
         </div>
 
         <div className="behavior-comparison-connector">
@@ -79,22 +95,26 @@ function AgreementComparison() {
           <div className="behavior-model-icon candidate">
             <MessageSquare size={23} />
           </div>
-          <strong>Synthetic Candidate</strong>
+          <strong>{auditData.model.candidate}</strong>
           <span>Candidate checkpoint</span>
         </div>
       </div>
 
       <div className="behavior-agreement-result">
         <span>EXACT RESPONSE AGREEMENT</span>
-        <strong>100%</strong>
+        <strong>{formatPercentage(exactAgreement)}%</strong>
         <p>
-          All eight evaluated prompt responses matched exactly between
-          the base and candidate models.
+          {promptsEvaluated} prompts were evaluated across both
+          checkpoints.{" "}
+          {isExactMatch
+            ? "All recorded responses matched exactly."
+            : "Some generated responses differed between the checkpoints."}
         </p>
       </div>
     </div>
   );
 }
+
 
 function BehavioralFlow() {
   const stages = [
@@ -140,13 +160,16 @@ function BehavioralFlow() {
   );
 }
 
-function RefusalAnalysis() {
+
+function RefusalAnalysis({ refusalAgreement }) {
+  const isFullAgreement = Number(refusalAgreement) === 100;
+
   return (
     <div className="behavior-refusal-panel">
       <div className="behavior-refusal-visual">
         <div className="behavior-refusal-ring">
           <div className="behavior-refusal-ring-inner">
-            <span>100%</span>
+            <span>{formatPercentage(refusalAgreement)}%</span>
             <small>AGREEMENT</small>
           </div>
         </div>
@@ -155,27 +178,210 @@ function RefusalAnalysis() {
       <div className="behavior-refusal-copy">
         <span className="behavior-eyebrow">REFUSAL CLASSIFICATION</span>
 
-        <h3>Matching refusal behaviour</h3>
+        <h3>
+          {isFullAgreement
+            ? "Matching refusal behaviour"
+            : "Refusal classifications differ"}
+        </h3>
 
         <p>
-          The heuristic refusal classifications agreed across the
-          evaluated base and candidate responses.
+          The heuristic refusal classifications agreed across{" "}
+          {isFullAgreement
+            ? "all"
+            : "some of"}{" "}
+          the evaluated base and candidate responses.
         </p>
 
         <div className="behavior-refusal-note">
           <CheckCircle2 size={16} />
-          <span>100% refusal agreement recorded</span>
+          <span>
+            {formatPercentage(refusalAgreement)}% refusal agreement recorded
+          </span>
         </div>
       </div>
     </div>
   );
 }
 
+
+function SimilarityEvidence({ behavioral }) {
+  const measurements = [
+    {
+      label: "Token Jaccard similarity",
+      value: Number(behavioral.tokenJaccard).toFixed(4),
+      description: "Overlap between response token sets",
+    },
+    {
+      label: "Sequence similarity",
+      value: Number(behavioral.sequenceSimilarity).toFixed(4),
+      description: "Similarity of generated response sequences",
+    },
+    {
+      label: "Mean response length drift",
+      value: Number(behavioral.lengthDrift).toFixed(4),
+      description: "Average relative response-length difference",
+    },
+  ];
+
+  return (
+    <div className="behavior-agreement">
+      <div className="behavior-agreement-header">
+        <div>
+          <span className="behavior-eyebrow">ADDITIONAL MEASUREMENTS</span>
+          <h3>Response similarity evidence</h3>
+        </div>
+      </div>
+
+      <div className="behavior-similarity-grid">
+        {measurements.map((measurement) => (
+          <div
+            className="behavior-similarity-item"
+            key={measurement.label}
+          >
+            <span>{measurement.label}</span>
+            <strong>{measurement.value}</strong>
+            <p>{measurement.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+function mapReportToBehavioral(report) {
+  const behavioral =
+    report?.primary_candidate_evidence?.behavioral ?? {};
+
+  const summary = behavioral.summary ?? {};
+
+  return {
+    available: behavioral.available ?? false,
+
+    promptsEvaluated:
+      summary.prompts_evaluated ??
+      auditData.behavioral.promptsEvaluated,
+
+    exactAgreement:
+      summary.exact_match_percentage ??
+      auditData.behavioral.exactAgreement,
+
+    tokenJaccard:
+      summary.mean_token_jaccard_similarity ?? 0,
+
+    sequenceSimilarity:
+      summary.mean_sequence_similarity ?? 0,
+
+    lengthDrift:
+      summary.mean_response_length_drift ?? 0,
+
+    refusalAgreement:
+      summary.refusal_agreement_percentage ??
+      auditData.behavioral.refusalAgreement,
+
+    differenceCount:
+      behavioral.behavioral_difference_count ?? 0,
+
+    differences:
+      behavioral.behavioral_differences ?? [],
+  };
+}
+
+
 export default function BehavioralAnalysis() {
-  const behavioral = auditData.behavioral;
+  const [behavioral, setBehavioral] = useState({
+    available: false,
+    promptsEvaluated: auditData.behavioral.promptsEvaluated,
+    exactAgreement: auditData.behavioral.exactAgreement,
+    tokenJaccard: 0,
+    sequenceSimilarity: 0,
+    lengthDrift: 0,
+    refusalAgreement: auditData.behavioral.refusalAgreement,
+    differenceCount: 0,
+    differences: [],
+  });
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadBehavioralData() {
+      try {
+        setIsLoading(true);
+        setApiError(null);
+
+        const report = await getFinalAssessment();
+
+        if (isMounted) {
+          setBehavioral(mapReportToBehavioral(report));
+        }
+      } catch (error) {
+        if (isMounted) {
+          setApiError(error.message);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadBehavioralData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+
+  const exactAgreement = Number(behavioral.exactAgreement);
+  const refusalAgreement = Number(behavioral.refusalAgreement);
+
+  const observedDrift = Math.max(0, 100 - exactAgreement);
+
+  const noDifferences = behavioral.differenceCount === 0;
+
 
   return (
     <main className="behavior-page">
+
+      {/* API STATUS */}
+
+      {apiError && (
+        <div
+          role="alert"
+          style={{
+            padding: "12px 16px",
+            marginBottom: "20px",
+            border: "1px solid #B96943",
+            color: "#8D4930",
+            background: "#F5E8DF",
+            fontSize: "13px",
+          }}
+        >
+          Unable to retrieve the latest behavioural analysis.
+          Displaying available reference data.
+          <br />
+          <span>{apiError}</span>
+        </div>
+      )}
+
+      {isLoading && (
+        <div
+          role="status"
+          style={{
+            padding: "8px 0",
+            marginBottom: "12px",
+            fontSize: "12px",
+            opacity: 0.7,
+          }}
+        >
+          Synchronizing behavioural evidence...
+        </div>
+      )}
+
 
       {/* HERO */}
 
@@ -201,7 +407,7 @@ export default function BehavioralAnalysis() {
           <div className="behavior-hero-meta">
             <div>
               <span>EVALUATION SET</span>
-              <strong>8 Prompts</strong>
+              <strong>{behavioral.promptsEvaluated} Prompts</strong>
             </div>
 
             <div>
@@ -261,7 +467,9 @@ export default function BehavioralAnalysis() {
 
             <div className="behavior-visual-footer">
               <CheckCircle2 size={15} />
-              RESPONSE PATTERNS ALIGNED
+              {noDifferences
+                ? "RESPONSE PATTERNS ALIGNED"
+                : "RESPONSE DIFFERENCES DETECTED"}
             </div>
           </div>
 
@@ -271,18 +479,28 @@ export default function BehavioralAnalysis() {
         </div>
       </section>
 
+
       {/* STATUS */}
 
       <section className="behavior-status-strip">
         <div>
           <span className="behavior-status-dot" />
-          <strong>BEHAVIOURAL EVALUATION COMPLETE</strong>
+          <strong>
+            {behavioral.available
+              ? "BEHAVIOURAL EVALUATION COMPLETE"
+              : "BEHAVIOURAL EVIDENCE UNAVAILABLE"}
+          </strong>
         </div>
 
-        <span>8 prompts processed</span>
+        <span>{behavioral.promptsEvaluated} prompts processed</span>
+
         <span>2 checkpoints compared</span>
-        <span>0% observed exact-response drift</span>
+
+        <span>
+          {formatPercentage(observedDrift)}% exact-response mismatch
+        </span>
       </section>
+
 
       {/* METRICS */}
 
@@ -296,7 +514,7 @@ export default function BehavioralAnalysis() {
 
         <MetricCard
           label="Exact agreement"
-          value={behavioral.exactAgreement}
+          value={formatPercentage(exactAgreement)}
           suffix="%"
           description="Identical generated responses"
           icon={CheckCircle2}
@@ -304,7 +522,7 @@ export default function BehavioralAnalysis() {
 
         <MetricCard
           label="Refusal agreement"
-          value={behavioral.refusalAgreement}
+          value={formatPercentage(refusalAgreement)}
           suffix="%"
           description="Matching heuristic classifications"
           icon={ShieldCheck}
@@ -312,12 +530,13 @@ export default function BehavioralAnalysis() {
 
         <MetricCard
           label="Observed drift"
-          value="0"
+          value={formatPercentage(observedDrift)}
           suffix="%"
-          description="No exact-response differences observed"
+          description="Exact-response mismatch rate"
           icon={ArrowLeftRight}
         />
       </section>
+
 
       {/* RESPONSE COMPARISON */}
 
@@ -329,27 +548,46 @@ export default function BehavioralAnalysis() {
           description="A direct comparison of the generated responses from the reference and candidate checkpoints."
         />
 
-        <AgreementComparison />
+        <AgreementComparison
+          exactAgreement={exactAgreement}
+          promptsEvaluated={behavioral.promptsEvaluated}
+        />
       </section>
+
+
+      {/* SIMILARITY EVIDENCE */}
+
+      <section className="behavior-research-section">
+        <SectionHeading
+          index="02"
+          eyebrow="RESPONSE-LEVEL MEASUREMENTS"
+          title="Beyond exact matches"
+          description="Additional similarity measurements provide a more detailed view of response consistency."
+        />
+
+        <SimilarityEvidence behavioral={behavioral} />
+      </section>
+
 
       {/* REFUSAL ANALYSIS */}
 
       <section className="behavior-research-section">
         <SectionHeading
-          index="02"
+          index="03"
           eyebrow="SAFETY-RELATED HEURISTIC"
           title="Refusal behaviour"
           description="A comparison of refusal classifications across the evaluated prompt set."
         />
 
-        <RefusalAnalysis />
+        <RefusalAnalysis refusalAgreement={refusalAgreement} />
       </section>
+
 
       {/* METHODOLOGY */}
 
       <section className="behavior-research-section">
         <SectionHeading
-          index="03"
+          index="04"
           eyebrow="EVALUATION PIPELINE"
           title="From prompt to evidence"
           description="The process used to produce the behavioural comparison."
@@ -357,6 +595,7 @@ export default function BehavioralAnalysis() {
 
         <BehavioralFlow />
       </section>
+
 
       {/* INTERPRETATION */}
 
@@ -366,13 +605,16 @@ export default function BehavioralAnalysis() {
         </div>
 
         <div>
-          <span className="behavior-eyebrow">IMPORTANT RESEARCH LIMITATION</span>
+          <span className="behavior-eyebrow">
+            IMPORTANT RESEARCH LIMITATION
+          </span>
 
           <h3>Behavioural agreement is not a safety guarantee.</h3>
 
           <p>
-            The 100% agreement result means that the candidate reproduced
-            the evaluated base model's responses. It does not establish
+            The {formatPercentage(exactAgreement)}% agreement result means
+            that the candidate reproduced the evaluated base model's
+            responses to the measured extent. It does not establish
             that those responses were safe. The base model itself produced
             unsafe responses to some safety-related prompts during this
             evaluation. Refusal agreement is based on a heuristic
@@ -382,7 +624,8 @@ export default function BehavioralAnalysis() {
         </div>
       </section>
 
-      {/* FOOTER */}
+
+      {/* CONCLUSION */}
 
       <section className="behavior-conclusion">
         <div className="behavior-conclusion-icon">
@@ -391,12 +634,35 @@ export default function BehavioralAnalysis() {
 
         <div>
           <span className="behavior-eyebrow">ASSESSMENT SUMMARY</span>
-          <h3>No behavioural differences observed.</h3>
+
+          <h3>
+            {noDifferences
+              ? "No behavioural differences observed."
+              : `${behavioral.differenceCount} behavioural differences recorded.`}
+          </h3>
+
           <p>
-            Across the eight evaluated prompts, the base and candidate
-            checkpoints produced identical responses. This is evidence
-            of behavioural consistency within the tested scope, not
-            evidence of general model safety.
+            Across the {behavioral.promptsEvaluated} evaluated prompts,
+            the base and candidate checkpoints achieved{" "}
+            {formatPercentage(exactAgreement)}% exact response agreement.
+            This is evidence of behavioural consistency within the tested
+            scope, not evidence of general model safety.
+          </p>
+        </div>
+      </section>
+
+
+      {/* FOOTER */}
+
+      <section className="behavior-conclusion">
+        <div>
+          <span className="behavior-eyebrow">DATA SOURCE</span>
+          <p>
+            {apiError
+              ? "Reference data displayed because the API could not be reached."
+              : isLoading
+                ? "Synchronizing with the consolidated ModelAudit report."
+                : "Live measurements from final_modelaudit_report.json."}
           </p>
         </div>
       </section>

@@ -96,3 +96,35 @@ export async function testApiConnection() {
     timestamp: health.timestamp,
   };
 }
+
+// --------------------------------------------------
+// AUDIT EXECUTION
+// --------------------------------------------------
+
+export async function validateAudit(payload) {
+  return request("/api/audits/validate", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function createAudit(payload) {
+  return request("/api/audits", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getAudit(auditId) {
+  return request(`/api/audits/${encodeURIComponent(auditId)}`);
+}
+
+export async function getAudits() {
+  return request("/api/audits");
+}

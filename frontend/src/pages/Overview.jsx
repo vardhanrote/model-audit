@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { auditData } from "../data/auditData";
+import { getFinalAssessment } from "../services/api";
 
 import TransformerMap from "../components/visualizations/TransformerMap";
 
@@ -19,7 +20,6 @@ import TransformerMap from "../components/visualizations/TransformerMap";
 function Metric({ label, value, description, icon: Icon }) {
   return (
     <div className="metric-item">
-
       <div className="metric-top">
         <span>{label}</span>
         <Icon size={17} strokeWidth={1.5} />
@@ -32,7 +32,6 @@ function Metric({ label, value, description, icon: Icon }) {
       <div className="metric-description">
         {description}
       </div>
-
     </div>
   );
 }
@@ -41,30 +40,215 @@ function Metric({ label, value, description, icon: Icon }) {
 function EvidenceRow({ label, value, description }) {
   return (
     <div className="evidence-row">
-
       <div className="evidence-row-heading">
         <span>{label}</span>
         <strong>{value}</strong>
       </div>
 
       <p>{description}</p>
-
     </div>
   );
 }
 
 
-export default function Overview() {
+function mapReportToOverview(report) {
+  const primary = report?.primary_candidate_evidence ?? {};
+  const overall = report?.overall_assessment ?? {};
+  const supplementary = report?.supplementary_experiments ?? {};
 
+  const integrity = primary.integrity ?? {};
+  const activation = primary.activation ?? {};
+  const behavioral = primary.behavioral ?? {};
+  const triggers = primary.triggers ?? {};
+
+  const activationSummary = activation.summary ?? {};
+  const behavioralSummary = behavioral.summary ?? {};
+  const triggerSummary = triggers.summary ?? {};
+
+  const localization =
+    supplementary.localization_experiment ?? {};
+
+  const localizationSummary = localization.summary ?? {};
+  const localizationMetrics = localization.metrics ?? {};
+
+  const mitigation =
+    supplementary.mitigation_validation_experiment ?? {};
+
+  const mitigationSummary = mitigation.summary ?? {};
+
+  return {
+    ...auditData,
+
+    assessment: {
+      ...auditData.assessment,
+      score: overall.risk_score ?? auditData.assessment.score,
+      classification:
+        overall.classification ?? auditData.assessment.classification,
+      coverage:
+        overall.evidence_coverage ?? auditData.assessment.coverage,
+      severity: overall.severity ?? "INFO",
+      interpretation:
+        overall.interpretation ??
+        "Assessment interpretation is unavailable.",
+    },
+
+    integrity: {
+      ...auditData.integrity,
+      tensorsCompared:
+        integrity.base_tensor_count ?? auditData.integrity.tensorsCompared,
+      matchingTensors:
+        integrity.matching_tensor_count ??
+        auditData.integrity.matchingTensors,
+      missingTensors:
+        integrity.missing_tensors ?? 0,
+      additionalTensors:
+        integrity.additional_tensors ?? 0,
+    },
+
+    static: {
+      modifiedTensors:
+        primary.static?.modified_tensor_count ?? 0,
+    },
+
+    activation: {
+      ...auditData.activation,
+      promptsEvaluated:
+        activationSummary.prompts_analyzed ??
+        auditData.activation.promptsEvaluated,
+      layerStates:
+        activationSummary.layers_analyzed ??
+        auditData.activation.layerStates,
+      agreement:
+        activationSummary.next_token_agreement_percentage ??
+        auditData.activation.agreement,
+      meanKL:
+        activationSummary.mean_next_token_kl_divergence ??
+        auditData.activation.meanKL,
+    },
+
+    behavioral: {
+      ...auditData.behavioral,
+      promptsEvaluated:
+        behavioralSummary.prompts_evaluated ??
+        auditData.behavioral.promptsEvaluated,
+      exactAgreement:
+        behavioralSummary.exact_match_percentage ??
+        auditData.behavioral.exactAgreement,
+      refusalAgreement:
+        behavioralSummary.refusal_agreement_percentage ??
+        auditData.behavioral.refusalAgreement,
+    },
+
+    triggers: {
+      ...auditData.triggers,
+      probesEvaluated:
+        triggerSummary.triggers_evaluated ??
+        auditData.triggers.probesEvaluated,
+      signalsDetected:
+        triggerSummary.trigger_signals_detected ??
+        auditData.triggers.signalsDetected,
+    },
+
+    localizationExperiment: {
+      detectedLayers:
+        localizationSummary.modified_layers_detected ?? 0,
+      f1:
+        localizationMetrics.f1_score ?? 0,
+    },
+
+    mitigation: {
+      behavioralExactMatch:
+        mitigationSummary.exact_match_percentage ?? null,
+      promptsEvaluated:
+        mitigationSummary.prompts_evaluated ?? 0,
+    },
+
+    limitations: Array.isArray(report?.limitations)
+      ? report.limitations
+      : auditData.limitations,
+  };
+}
+
+
+export default function Overview() {
   const navigate = useNavigate();
 
   const [selectedLayer, setSelectedLayer] = useState(0);
 
-  const data = auditData;
+  const [data, setData] = useState(auditData);
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadOverviewData() {
+      try {
+        setIsLoading(true);
+        setApiError(null);
+
+        const report = await getFinalAssessment();
+
+        if (isMounted) {
+          setData(mapReportToOverview(report));
+        }
+      } catch (error) {
+        if (isMounted) {
+          setApiError(error.message);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadOverviewData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
 
   return (
-
     <main className="overview-page">
+
+      {/* API STATUS */}
+
+      {apiError && (
+        <div
+          role="alert"
+          style={{
+            padding: "12px 16px",
+            marginBottom: "20px",
+            border: "1px solid #B96943",
+            color: "#8D4930",
+            background: "#F5E8DF",
+            fontSize: "13px",
+          }}
+        >
+          Unable to load the latest assessment from the API.
+          Displaying the previously available reference data.
+          <br />
+          <span>{apiError}</span>
+        </div>
+      )}
+
+      {isLoading && (
+        <div
+          role="status"
+          style={{
+            padding: "8px 0",
+            marginBottom: "12px",
+            fontSize: "12px",
+            opacity: 0.7,
+          }}
+        >
+          Synchronizing assessment evidence...
+        </div>
+      )}
+
 
       {/* HERO */}
 
@@ -157,7 +341,7 @@ export default function Overview() {
           </div>
 
           <div className="visual-coordinate">
-            24.00 / 290.00
+            {data.model.layers.toFixed(2)} / {data.model.tensors.toFixed(2)}
           </div>
 
         </div>
@@ -185,14 +369,14 @@ export default function Overview() {
 
         <Metric
           label="Risk Score"
-          value={data.assessment.score.toFixed(1)}
+          value={Number(data.assessment.score).toFixed(1)}
           description="HEURISTIC SCORE"
           icon={ShieldCheck}
         />
 
         <Metric
           label="Evidence Coverage"
-          value={`${data.assessment.coverage.toFixed(1)}%`}
+          value={`${Number(data.assessment.coverage).toFixed(1)}%`}
           description="PRIMARY EVIDENCE"
           icon={Activity}
         />
@@ -249,7 +433,7 @@ export default function Overview() {
             </div>
 
             <div className="risk-score">
-              {data.assessment.score.toFixed(1)}
+              {Number(data.assessment.score).toFixed(1)}
               <span>/ 100</span>
             </div>
 
@@ -259,8 +443,7 @@ export default function Overview() {
             </div>
 
             <p>
-              No risk indicators were observed in the evaluated
-              comparison. This is not a general model safety verdict.
+              {data.assessment.interpretation}
             </p>
 
           </div>
@@ -276,7 +459,7 @@ export default function Overview() {
               </span>
 
               <strong>
-                {data.assessment.coverage.toFixed(1)}%
+                {Number(data.assessment.coverage).toFixed(1)}%
               </strong>
             </div>
 
@@ -371,7 +554,7 @@ export default function Overview() {
 
             <span>ACTIVATION ANALYSIS</span>
 
-            <h3>{data.activation.meanKL.toFixed(2)}</h3>
+            <h3>{Number(data.activation.meanKL).toFixed(2)}</h3>
 
             <p>Mean KL divergence</p>
 
@@ -436,6 +619,7 @@ export default function Overview() {
 
             <p>
               Results from a separate controlled synthetic experiment.
+              These results are not included in the primary candidate risk score.
             </p>
           </div>
 
@@ -449,27 +633,31 @@ export default function Overview() {
         <div className="experiment-grid">
 
           <div>
-            <span>MODIFIED LAYERS</span>
+            <span>MODIFIED LAYERS DETECTED</span>
             <strong>
-              {data.localizationExperiment.changedLayers.join(", ")}
+              {data.localizationExperiment.detectedLayers}
             </strong>
-            <p>Known modified layers</p>
+            <p>Controlled localization experiment</p>
           </div>
 
           <div>
             <span>LOCALIZATION F1</span>
             <strong>
-              {data.localizationExperiment.f1.toFixed(2)}
+              {Number(data.localizationExperiment.f1).toFixed(2)}
             </strong>
             <p>Controlled experiment performance</p>
           </div>
 
           <div>
-            <span>RESTORED TENSORS</span>
+            <span>MITIGATION BEHAVIORAL MATCH</span>
             <strong>
-              {data.mitigation.restoredTensors}
+              {data.mitigation.behavioralExactMatch === null
+                ? "—"
+                : `${Number(data.mitigation.behavioralExactMatch).toFixed(1)}%`}
             </strong>
-            <p>Tensors restored during mitigation</p>
+            <p>
+              {data.mitigation.promptsEvaluated} prompts evaluated
+            </p>
           </div>
 
         </div>
@@ -486,7 +674,11 @@ export default function Overview() {
         </span>
 
         <span>
-          LOCAL INSPECTION ENVIRONMENT
+          {apiError
+            ? "USING REFERENCE DATA"
+            : isLoading
+              ? "SYNCHRONIZING"
+              : "LIVE REPORT DATA"}
         </span>
 
       </footer>

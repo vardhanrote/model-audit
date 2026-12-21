@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   Activity,
@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { auditData } from "../data/auditData";
+import { getFinalAssessment } from "../services/api";
 
 
 const layerCount = auditData.model.layers;
@@ -93,32 +94,201 @@ function ParameterVisual({ count }) {
 }
 
 
+function mapReportToStaticAnalysis(report) {
+  const primary = report?.primary_candidate_evidence ?? {};
+  const supplementary = report?.supplementary_experiments ?? {};
+
+  const staticEvidence = primary.static ?? {};
+  const integrity = primary.integrity ?? {};
+
+  const localization =
+    supplementary.localization_experiment ?? {};
+
+  const localizationMetrics = localization.metrics ?? {};
+  const localizationSummary = localization.summary ?? {};
+
+  const mitigation =
+    supplementary.mitigation_validation_experiment ?? {};
+
+  const mitigationSummary = mitigation.summary ?? {};
+
+  const modifiedTensorCount =
+    staticEvidence.modified_tensor_count ?? 0;
+
+  const totalTensors =
+    staticEvidence.total_tensors ??
+    integrity.base_tensor_count ??
+    auditData.integrity.tensorsCompared;
+
+  const matchingTensors =
+    integrity.matching_tensor_count ??
+    auditData.integrity.matchingTensors;
+
+  const changedParameters =
+    modifiedTensorCount === 0
+      ? 0
+      : auditData.assessment.changedParameters;
+
+  return {
+    ...auditData,
+
+    assessment: {
+      ...auditData.assessment,
+      changedParameters,
+    },
+
+    integrity: {
+      ...auditData.integrity,
+      tensorsCompared: totalTensors,
+      matchingTensors,
+      missingTensors: integrity.missing_tensors ?? 0,
+      additionalTensors: integrity.additional_tensors ?? 0,
+      shapeMismatches: integrity.shape_mismatches ?? 0,
+      exactLayoutMatch: integrity.exact_layout_match ?? false,
+    },
+
+    staticAnalysis: {
+      available: staticEvidence.available ?? false,
+      totalTensors,
+      modifiedTensorCount,
+      modifiedTensors: staticEvidence.modified_tensors ?? [],
+    },
+
+    localizationExperiment: {
+      ...auditData.localizationExperiment,
+      detectedLayerCount:
+        localizationSummary.modified_layers_detected ?? 0,
+      precision: localizationMetrics.precision ?? 0,
+      recall: localizationMetrics.recall ?? 0,
+      f1: localizationMetrics.f1_score ?? 0,
+    },
+
+    mitigation: {
+      ...auditData.mitigation,
+      behavioralExactMatch:
+        mitigationSummary.exact_match_percentage ?? null,
+      promptsEvaluated:
+        mitigationSummary.prompts_evaluated ?? 0,
+    },
+  };
+}
+
+
 export default function StaticAnalysis() {
 
   const [selectedLayer, setSelectedLayer] = useState(0);
 
+  const [data, setData] = useState(auditData);
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadStaticAnalysis() {
+      try {
+        setIsLoading(true);
+        setApiError(null);
+
+        const report = await getFinalAssessment();
+
+        if (isMounted) {
+          setData(mapReportToStaticAnalysis(report));
+        }
+      } catch (error) {
+        if (isMounted) {
+          setApiError(error.message);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadStaticAnalysis();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+
   const changedParameters =
-    auditData.assessment.changedParameters;
+    data.assessment.changedParameters;
 
   const totalParameters =
-    auditData.model.parameters;
+    data.model.parameters;
 
   const unchangedParameters =
-    totalParameters - changedParameters;
+    changedParameters === null
+      ? null
+      : totalParameters - changedParameters;
 
   const changePercentage =
-    totalParameters > 0
+    changedParameters !== null && totalParameters > 0
       ? (changedParameters / totalParameters) * 100
-      : 0;
+      : null;
 
   const matchingTensors =
-    auditData.integrity.matchingTensors;
+    data.integrity.matchingTensors;
 
   const totalTensors =
-    auditData.integrity.tensorsCompared;
+    data.integrity.tensorsCompared;
+
+  const modifiedTensorCount =
+    data.staticAnalysis?.modifiedTensorCount ?? 0;
+
+  const changedSegments =
+    changePercentage !== null
+      ? Math.ceil((changePercentage / 100) * 40)
+      : 0;
+
+  const localization =
+    data.localizationExperiment;
+
+  const mitigation =
+    data.mitigation;
+
 
   return (
     <main className="static-analysis-page">
+
+      {/* API STATUS */}
+
+      {apiError && (
+        <div
+          role="alert"
+          style={{
+            padding: "12px 16px",
+            marginBottom: "20px",
+            border: "1px solid #B96943",
+            color: "#8D4930",
+            background: "#F5E8DF",
+            fontSize: "13px",
+          }}
+        >
+          Unable to retrieve the latest static analysis report.
+          Displaying available reference data.
+          <br />
+          <span>{apiError}</span>
+        </div>
+      )}
+
+      {isLoading && (
+        <div
+          role="status"
+          style={{
+            padding: "8px 0",
+            marginBottom: "12px",
+            fontSize: "12px",
+            opacity: 0.7,
+          }}
+        >
+          Synchronizing weight analysis evidence...
+        </div>
+      )}
+
 
       {/* HERO */}
 
@@ -166,7 +336,7 @@ export default function StaticAnalysis() {
           </span>
 
           <span className="orbit-label orbit-label-bottom">
-            WEIGHT DELTA: 0
+            WEIGHT DELTA: {modifiedTensorCount}
           </span>
 
         </div>
@@ -180,17 +350,25 @@ export default function StaticAnalysis() {
 
         <div>
           <span className="status-dot" />
-          <span>ANALYSIS AVAILABLE</span>
+          <span>
+            {data.staticAnalysis?.available
+              ? "ANALYSIS AVAILABLE"
+              : "ANALYSIS STATUS UNKNOWN"}
+          </span>
         </div>
 
         <div>
           BASE / CANDIDATE
-          <strong>{auditData.model.base}</strong>
+          <strong>{data.model.base}</strong>
         </div>
 
         <div>
           COMPARISON RESULT
-          <strong>IDENTICAL CHECKPOINTS</strong>
+          <strong>
+            {modifiedTensorCount === 0
+              ? "IDENTICAL CHECKPOINTS"
+              : `${modifiedTensorCount} MODIFIED TENSORS`}
+          </strong>
         </div>
 
       </section>
@@ -217,18 +395,24 @@ export default function StaticAnalysis() {
             </div>
 
             <div className="parameter-number">
-              {changedParameters.toLocaleString()}
+              {changedParameters === null
+                ? "—"
+                : changedParameters.toLocaleString()}
             </div>
 
             <div className="parameter-subtitle">
               OUT OF {totalParameters.toLocaleString()} PARAMETERS
             </div>
 
-            <ParameterVisual count={0} />
+            <ParameterVisual count={changedSegments} />
 
             <div className="parameter-footer">
               <span>CHANGE RATE</span>
-              <strong>{changePercentage.toFixed(6)}%</strong>
+              <strong>
+                {changePercentage === null
+                  ? "NOT AVAILABLE"
+                  : `${changePercentage.toFixed(6)}%`}
+              </strong>
             </div>
 
           </div>
@@ -241,7 +425,9 @@ export default function StaticAnalysis() {
               <span>UNCHANGED PARAMETERS</span>
 
               <strong>
-                {unchangedParameters.toLocaleString()}
+                {unchangedParameters === null
+                  ? "—"
+                  : unchangedParameters.toLocaleString()}
               </strong>
 
               <p>
@@ -255,12 +441,13 @@ export default function StaticAnalysis() {
 
             <div className="parameter-side-card">
 
-              <span>WEIGHT DIFFERENCE</span>
+              <span>MODIFIED TENSORS</span>
 
-              <strong>0</strong>
+              <strong>{modifiedTensorCount}</strong>
 
               <p>
-                No parameter changes detected in the evaluated comparison.
+                Tensor-level modifications identified in the
+                evaluated checkpoint comparison.
               </p>
 
               <ShieldCheck size={18} />
@@ -281,7 +468,7 @@ export default function StaticAnalysis() {
         <AnalysisSectionHeading
           index="02"
           title="Layer modification map"
-          description="Explore the 24 transformer blocks in the evaluated Qwen2 checkpoint."
+          description="Explore the transformer blocks in the evaluated Qwen2 checkpoint."
         />
 
 
@@ -396,8 +583,9 @@ export default function StaticAnalysis() {
             </div>
 
             <p>
-              All tensor entries in the evaluated checkpoint comparison
-              have matching structural and weight content.
+              {matchingTensors === totalTensors
+                ? "All tensor entries in the evaluated checkpoint comparison have matching structural and weight content."
+                : "The evaluated checkpoint comparison contains tensor differences requiring further inspection."}
             </p>
 
           </div>
@@ -407,22 +595,28 @@ export default function StaticAnalysis() {
 
             <div>
               <span>NAME COMPATIBILITY</span>
-              <strong>290 / 290</strong>
+              <strong>
+                {totalTensors - data.integrity.missingTensors}/
+                {totalTensors}
+              </strong>
             </div>
 
             <div>
               <span>SHAPE COMPATIBILITY</span>
-              <strong>290 / 290</strong>
+              <strong>
+                {totalTensors - data.integrity.shapeMismatches}/
+                {totalTensors}
+              </strong>
             </div>
 
             <div>
               <span>MISSING TENSORS</span>
-              <strong>0</strong>
+              <strong>{data.integrity.missingTensors}</strong>
             </div>
 
             <div>
               <span>ADDITIONAL TENSORS</span>
-              <strong>0</strong>
+              <strong>{data.integrity.additionalTensors}</strong>
             </div>
 
           </div>
@@ -462,7 +656,11 @@ export default function StaticAnalysis() {
 
             <div className="method-result">
               <CheckCircle2 size={15} />
-              <strong>NO CHANGES DETECTED</strong>
+              <strong>
+                {modifiedTensorCount === 0
+                  ? "NO CHANGES DETECTED"
+                  : `${modifiedTensorCount} MODIFIED TENSORS`}
+              </strong>
             </div>
 
           </article>
@@ -531,7 +729,11 @@ export default function StaticAnalysis() {
 
             <div className="method-result">
               <CheckCircle2 size={15} />
-              <strong>IDENTICAL CHECKPOINT</strong>
+              <strong>
+                {modifiedTensorCount === 0
+                  ? "IDENTICAL CHECKPOINT"
+                  : "MODIFICATIONS DETECTED"}
+              </strong>
             </div>
 
           </article>
@@ -569,21 +771,27 @@ export default function StaticAnalysis() {
         <div className="experiment-layer-list">
 
           <div>
-            <span>MODIFIED LAYER</span>
-            <strong>03</strong>
-            <small>self_attn.o_proj</small>
-          </div>
-
-          <div>
-            <span>MODIFIED LAYER</span>
-            <strong>17</strong>
-            <small>mlp.down_proj</small>
+            <span>MODIFIED LAYERS DETECTED</span>
+            <strong>
+              {localization.detectedLayerCount}
+            </strong>
+            <small>Controlled experiment</small>
           </div>
 
           <div>
             <span>CHANGED PARAMETERS</span>
-            <strong>128</strong>
-            <small>64 per modified tensor</small>
+            <strong>
+              {auditData.localizationExperiment.changedParameters}
+            </strong>
+            <small>Controlled candidate reference</small>
+          </div>
+
+          <div>
+            <span>MODIFIED TENSORS</span>
+            <strong>
+              {auditData.localizationExperiment.changedLayers.length}
+            </strong>
+            <small>Known modified layers</small>
           </div>
 
         </div>
@@ -593,22 +801,32 @@ export default function StaticAnalysis() {
 
           <div>
             <span>LOCALIZATION PRECISION</span>
-            <strong>1.00</strong>
+            <strong>
+              {Number(localization.precision).toFixed(2)}
+            </strong>
           </div>
 
           <div>
             <span>LOCALIZATION RECALL</span>
-            <strong>1.00</strong>
+            <strong>
+              {Number(localization.recall).toFixed(2)}
+            </strong>
           </div>
 
           <div>
             <span>LOCALIZATION F1</span>
-            <strong>1.00</strong>
+            <strong>
+              {Number(localization.f1).toFixed(2)}
+            </strong>
           </div>
 
           <div>
-            <span>RESTORED TENSORS</span>
-            <strong>24</strong>
+            <span>MITIGATION BEHAVIORAL MATCH</span>
+            <strong>
+              {mitigation.behavioralExactMatch === null
+                ? "—"
+                : `${Number(mitigation.behavioralExactMatch).toFixed(1)}%`}
+            </strong>
           </div>
 
         </div>
@@ -617,7 +835,9 @@ export default function StaticAnalysis() {
         <div className="experiment-caveat">
           These results come from a controlled synthetic candidate
           with known modified layers. They should not be interpreted
-          as general-purpose localization performance.
+          as general-purpose localization performance. Supplementary
+          experiment results are not included in the primary candidate
+          risk score.
         </div>
 
       </section>
@@ -652,7 +872,14 @@ export default function StaticAnalysis() {
 
       <footer className="overview-footer">
         <span>MODELAUDIT · STATIC WEIGHT ANALYSIS</span>
-        <span>LOCAL MODEL INTELLIGENCE</span>
+
+        <span>
+          {apiError
+            ? "USING REFERENCE DATA"
+            : isLoading
+              ? "SYNCHRONIZING"
+              : "LIVE REPORT DATA"}
+        </span>
       </footer>
 
     </main>

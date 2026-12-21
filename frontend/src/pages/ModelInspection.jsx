@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   CheckCircle2,
@@ -12,41 +12,49 @@ import {
 } from "lucide-react";
 
 import { auditData } from "../data/auditData";
+import { getFinalAssessment } from "../services/api";
+
 
 const layers = Array.from({ length: 24 }, (_, index) => ({
   id: index,
   name: `model.layers.${index}`,
-  attention: `self_attn`,
-  mlp: `mlp`,
+  attention: "self_attn",
+  mlp: "mlp",
 }));
+
 
 const tensorGroups = [
   {
     name: "Embedding layer",
     tensors: "Token embeddings",
-    status: "MATCHED",
+    status: "ARCHITECTURE GROUP",
   },
   {
     name: "Attention projections",
     tensors: "Q / K / V / O projections",
-    status: "MATCHED",
+    status: "ARCHITECTURE GROUP",
   },
   {
     name: "Feed-forward network",
     tensors: "Gate / Up / Down projections",
-    status: "MATCHED",
+    status: "ARCHITECTURE GROUP",
   },
   {
     name: "Normalization",
     tensors: "Layer normalization weights",
-    status: "MATCHED",
+    status: "ARCHITECTURE GROUP",
   },
   {
     name: "Output projection",
     tensors: "Language model head",
-    status: "MATCHED",
+    status: "ARCHITECTURE GROUP",
   },
 ];
+
+
+const BASE_FINGERPRINT =
+  "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342";
+
 
 function InspectionHeading({ eyebrow, title, description }) {
   return (
@@ -58,6 +66,7 @@ function InspectionHeading({ eyebrow, title, description }) {
   );
 }
 
+
 function MetadataItem({ label, value }) {
   return (
     <div className="inspection-metadata-item">
@@ -67,7 +76,11 @@ function MetadataItem({ label, value }) {
   );
 }
 
-function TransformerArchitecture({ selectedLayer, setSelectedLayer }) {
+
+function TransformerArchitecture({
+  selectedLayer,
+  setSelectedLayer,
+}) {
   return (
     <div className="inspection-architecture">
       <div className="inspection-architecture-labels">
@@ -117,20 +130,161 @@ function TransformerArchitecture({ selectedLayer, setSelectedLayer }) {
   );
 }
 
+
+function mapReportToInspection(report) {
+  const evidence = report?.primary_candidate_evidence ?? {};
+  const integrityData = evidence.integrity ?? {};
+  const assessment = report?.overall_assessment ?? {};
+
+  return {
+    available: integrityData.available ?? false,
+
+    tensorsCompared:
+      integrityData.base_tensor_count ??
+      auditData.integrity.tensorsCompared,
+
+    matchingTensors:
+      integrityData.matching_tensor_count ??
+      auditData.integrity.matchingTensors,
+
+    missingTensors:
+      integrityData.missing_tensors ??
+      auditData.integrity.missingTensors,
+
+    additionalTensors:
+      integrityData.additional_tensors ??
+      auditData.integrity.additionalTensors,
+
+    shapeMismatches:
+      integrityData.shape_mismatches ?? 0,
+
+    exactLayoutMatch:
+      integrityData.exact_layout_match ??
+      auditData.assessment.exactLayoutMatch,
+
+    candidateTensorCount:
+      integrityData.candidate_tensor_count ??
+      auditData.integrity.tensorsCompared,
+
+    classification:
+      assessment.classification ?? "UNAVAILABLE",
+  };
+}
+
+
 export default function ModelInspection() {
   const [selectedLayer, setSelectedLayer] = useState(0);
+
   const [activeCheckpoint, setActiveCheckpoint] = useState("base");
 
-  const selectedLayerData = layers[selectedLayer];
+  const [inspection, setInspection] = useState({
+    available: false,
+    tensorsCompared: auditData.integrity.tensorsCompared,
+    matchingTensors: auditData.integrity.matchingTensors,
+    missingTensors: auditData.integrity.missingTensors,
+    additionalTensors: auditData.integrity.additionalTensors,
+    shapeMismatches: 0,
+    exactLayoutMatch: auditData.assessment.exactLayoutMatch,
+    candidateTensorCount: auditData.integrity.tensorsCompared,
+    classification: auditData.assessment.classification,
+  });
+
+  const [isLoading, setIsLoading] = useState(true);
+
+  const [apiError, setApiError] = useState(null);
+
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadInspectionData() {
+      try {
+        setIsLoading(true);
+        setApiError(null);
+
+        const report = await getFinalAssessment();
+
+        if (isMounted) {
+          setInspection(mapReportToInspection(report));
+        }
+      } catch (error) {
+        if (isMounted) {
+          setApiError(error.message);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadInspectionData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
 
   const {
     model,
-    integrity,
-    assessment,
   } = auditData;
+
+  const selectedLayerData = layers[selectedLayer];
+
+  const checkpointName =
+    activeCheckpoint === "base"
+      ? model.base
+      : model.candidate;
+
+  const matchingPercentage =
+    inspection.tensorsCompared > 0
+      ? (
+          (inspection.matchingTensors /
+            inspection.tensorsCompared) *
+          100
+        ).toFixed(1)
+      : "0.0";
+
 
   return (
     <main className="inspection-page">
+
+      {/* API STATUS */}
+
+      {apiError && (
+        <div
+          role="alert"
+          style={{
+            padding: "12px 16px",
+            marginBottom: "20px",
+            border: "1px solid #B96943",
+            color: "#8D4930",
+            background: "#F5E8DF",
+            fontSize: "13px",
+          }}
+        >
+          Unable to retrieve the latest inspection evidence.
+          Displaying available reference data.
+          <br />
+          <span>{apiError}</span>
+        </div>
+      )}
+
+      {isLoading && (
+        <div
+          role="status"
+          style={{
+            padding: "8px 0",
+            marginBottom: "12px",
+            fontSize: "12px",
+            opacity: 0.7,
+          }}
+        >
+          Synchronizing checkpoint integrity evidence...
+        </div>
+      )}
+
 
       {/* HEADER */}
 
@@ -162,6 +316,7 @@ export default function ModelInspection() {
           </div>
         </div>
       </header>
+
 
       {/* MODEL SELECTOR */}
 
@@ -196,9 +351,12 @@ export default function ModelInspection() {
 
         <div className="inspection-switcher-status">
           <span />
-          STRUCTURAL DATA
+          {inspection.available
+            ? "LIVE INTEGRITY EVIDENCE"
+            : "REFERENCE DATA"}
         </div>
       </section>
+
 
       {/* MODEL IDENTITY */}
 
@@ -215,7 +373,7 @@ export default function ModelInspection() {
                 : "SYNTHETIC CANDIDATE"}
             </span>
 
-            <h2>{model.base}</h2>
+            <h2>{checkpointName}</h2>
 
             <p>
               {model.architecture} architecture ·
@@ -228,12 +386,13 @@ export default function ModelInspection() {
           <span>CHECKPOINT COMPARISON</span>
 
           <strong>
-            {assessment.exactLayoutMatch
+            {inspection.exactLayoutMatch
               ? "STRUCTURALLY MATCHED"
               : "STRUCTURAL DIFFERENCE"}
           </strong>
         </div>
       </section>
+
 
       {/* MODEL METADATA */}
 
@@ -256,8 +415,13 @@ export default function ModelInspection() {
           />
 
           <MetadataItem
-            label="TENSOR COUNT"
-            value={model.tensors.toLocaleString()}
+            label="BASE TENSORS"
+            value={inspection.tensorsCompared.toLocaleString()}
+          />
+
+          <MetadataItem
+            label="CANDIDATE TENSORS"
+            value={inspection.candidateTensorCount.toLocaleString()}
           />
 
           <MetadataItem
@@ -274,8 +438,14 @@ export default function ModelInspection() {
             label="MODEL FAMILY"
             value="Qwen2"
           />
+
+          <MetadataItem
+            label="SHAPE MISMATCHES"
+            value={inspection.shapeMismatches}
+          />
         </div>
       </section>
+
 
       {/* ARCHITECTURE MAP */}
 
@@ -347,6 +517,7 @@ export default function ModelInspection() {
         </div>
       </section>
 
+
       {/* INTEGRITY */}
 
       <section className="inspection-section">
@@ -367,22 +538,19 @@ export default function ModelInspection() {
             </span>
 
             <h3>
-              {integrity.matchingTensors} of{" "}
-              {integrity.tensorsCompared} tensors matched
+              {inspection.matchingTensors} of{" "}
+              {inspection.tensorsCompared} tensors matched
             </h3>
 
             <p>
-              No missing or additional tensors were observed in the
-              evaluated comparison.
+              {inspection.missingTensors} missing,{" "}
+              {inspection.additionalTensors} additional and{" "}
+              {inspection.shapeMismatches} shape mismatches.
             </p>
           </div>
 
           <div className="inspection-integrity-percentage">
-            {(
-              (integrity.matchingTensors /
-                integrity.tensorsCompared) *
-              100
-            ).toFixed(0)}
+            {matchingPercentage}
             <span>%</span>
           </div>
         </div>
@@ -390,27 +558,28 @@ export default function ModelInspection() {
         <div className="inspection-integrity-grid">
           <div>
             <span>Matching tensors</span>
-            <strong>{integrity.matchingTensors}</strong>
+            <strong>{inspection.matchingTensors}</strong>
           </div>
 
           <div>
             <span>Missing tensors</span>
-            <strong>{integrity.missingTensors}</strong>
+            <strong>{inspection.missingTensors}</strong>
           </div>
 
           <div>
             <span>Additional tensors</span>
-            <strong>{integrity.additionalTensors}</strong>
+            <strong>{inspection.additionalTensors}</strong>
           </div>
 
           <div>
             <span>Layout compatibility</span>
             <strong>
-              {assessment.exactLayoutMatch ? "EXACT" : "DIFFERENT"}
+              {inspection.exactLayoutMatch ? "EXACT" : "DIFFERENT"}
             </strong>
           </div>
         </div>
       </section>
+
 
       {/* TENSOR STRUCTURE */}
 
@@ -425,7 +594,7 @@ export default function ModelInspection() {
           <div className="inspection-tensor-header">
             <span>COMPONENT</span>
             <span>STRUCTURAL CONTENT</span>
-            <span>COMPARISON</span>
+            <span>REFERENCE</span>
           </div>
 
           {tensorGroups.map((group) => (
@@ -435,7 +604,7 @@ export default function ModelInspection() {
               <span>{group.tensors}</span>
 
               <div>
-                <CheckCircle2 size={14} />
+                <CircleDot size={14} />
                 {group.status}
               </div>
             </div>
@@ -451,6 +620,7 @@ export default function ModelInspection() {
           </span>
         </div>
       </section>
+
 
       {/* FINGERPRINT */}
 
@@ -468,9 +638,7 @@ export default function ModelInspection() {
             <span>BASE CHECKPOINT · SHA-256</span>
           </div>
 
-          <code>
-            88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342
-          </code>
+          <code>{BASE_FINGERPRINT}</code>
 
           <div className="inspection-fingerprint-footer">
             <span>
@@ -482,6 +650,7 @@ export default function ModelInspection() {
           </div>
         </div>
       </section>
+
 
       {/* NOTICE */}
 
@@ -496,15 +665,18 @@ export default function ModelInspection() {
           </span>
 
           <p>
-            This page presents verified base-model metadata and
-            structural comparison results from the current experiment.
-            The selected candidate view does not independently load
-            checkpoint metadata. Live tensor browsing, candidate
-            fingerprint retrieval and per-layer weight inspection
-            will be connected through the backend API.
+            This page combines verified checkpoint metadata with
+            live structural comparison evidence from the consolidated
+            report. The checkpoint selector changes the displayed
+            identity, while the integrity measurements represent the
+            comparison between both checkpoints. The architecture
+            explorer is based on the inspected Qwen2 configuration.
+            Individual tensor browsing and candidate fingerprint
+            retrieval are not yet exposed by the API.
           </p>
         </div>
       </section>
+
 
       {/* FOOTER */}
 

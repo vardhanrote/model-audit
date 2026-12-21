@@ -1,24 +1,25 @@
 from datetime import datetime, timezone
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-
-from fastapi import HTTPException
 from fastapi.responses import FileResponse
 
 from api.services.report_service import (
-    list_reports,
-    read_report,
     get_report_availability,
+    read_report,
     resolve_html_report,
 )
 
-# ---------------------------------------------------------
-# APPLICATION CONFIGURATION
-# ---------------------------------------------------------
+from api.services.audit_service import audit_service
+
+from api.schemas.audit import (
+    AuditCreateRequest,
+    AuditValidationRequest,
+)
+
 
 APP_NAME = "ModelAudit API"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 
 
 app = FastAPI(
@@ -31,14 +32,11 @@ app = FastAPI(
 )
 
 
-# ---------------------------------------------------------
-# CORS CONFIGURATION
-# ---------------------------------------------------------
-
 ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
 ]
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -49,12 +47,13 @@ app.add_middleware(
 )
 
 
-# ---------------------------------------------------------
-# ROOT ENDPOINT
-# ---------------------------------------------------------
+# --------------------------------------------------
+# GENERAL ENDPOINTS
+# --------------------------------------------------
 
 @app.get("/")
 async def root():
+
     return {
         "application": APP_NAME,
         "version": APP_VERSION,
@@ -62,10 +61,6 @@ async def root():
         "documentation": "/docs",
     }
 
-
-# ---------------------------------------------------------
-# HEALTH ENDPOINT
-# ---------------------------------------------------------
 
 @app.get("/api/health")
 async def health_check():
@@ -79,10 +74,6 @@ async def health_check():
         "engine": "ModelAudit",
     }
 
-
-# ---------------------------------------------------------
-# API INFORMATION
-# ---------------------------------------------------------
 
 @app.get("/api/info")
 async def api_information():
@@ -104,20 +95,21 @@ async def api_information():
             "Mitigation validation",
             "Unified risk assessment",
             "Evidence reporting",
+            "Background audit execution",
         ],
         "documentation": "/docs",
-    }# ---------------------------------------------------------
-# REPORT AVAILABILITY
-# ---------------------------------------------------------
+    }
+
+
+# --------------------------------------------------
+# EXISTING REPORT ENDPOINTS
+# --------------------------------------------------
 
 @app.get("/api/reports")
 async def reports_endpoint():
 
     return get_report_availability()
 
-# ---------------------------------------------------------
-# FINAL HTML REPORT
-# ---------------------------------------------------------
 
 @app.get("/api/reports/html")
 async def html_report_endpoint():
@@ -139,9 +131,6 @@ async def html_report_endpoint():
             detail=str(exc),
         )
 
-# ---------------------------------------------------------
-# INDIVIDUAL JSON REPORT
-# ---------------------------------------------------------
 
 @app.get("/api/reports/{report_name}")
 async def individual_report_endpoint(report_name: str):
@@ -178,5 +167,136 @@ async def individual_report_endpoint(report_name: str):
         )
 
 
+# --------------------------------------------------
+# AUDIT VALIDATION
+# --------------------------------------------------
+
+@app.post("/api/audits/validate")
+async def validate_audit_endpoint(
+    request: AuditValidationRequest,
+):
+
+    try:
+
+        result = audit_service.validate_audit_request(
+            base_path=request.base_path,
+            candidate_path=request.candidate_path,
+            modules=request.modules.model_dump(),
+        )
+
+        return {
+            "status": "valid",
+            "message": "Checkpoint directories passed initial validation.",
+            "base": result["base"],
+            "candidate": result["candidate"],
+            "modules": result["modules"],
+        }
+
+    except ValueError as exc:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        )
 
 
+# --------------------------------------------------
+# START AUDIT
+# --------------------------------------------------
+
+@app.post("/api/audits", status_code=202)
+async def create_audit_endpoint(
+    request: AuditCreateRequest,
+):
+
+    try:
+
+        result = audit_service.submit_audit(
+            base_path=request.base_path,
+            candidate_path=request.candidate_path,
+            audit_name=request.audit_name,
+            modules=request.modules.model_dump(),
+            configuration=request.configuration.model_dump(),
+        )
+
+        return {
+            "status": "accepted",
+            "message": "Audit accepted for background execution.",
+            "audit": result,
+        }
+
+    except ValueError as exc:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        )
+
+    except RuntimeError as exc:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        )
+
+
+# --------------------------------------------------
+# LIST AUDITS
+# --------------------------------------------------
+
+@app.get("/api/audits")
+async def list_audits_endpoint():
+
+    return {
+        "audits": audit_service.list_audits(),
+        "count": len(audit_service.list_audits()),
+    }
+
+
+# --------------------------------------------------
+# AUDIT STATUS
+# --------------------------------------------------
+
+@app.get("/api/audits/{audit_id}")
+async def get_audit_endpoint(audit_id: str):
+
+    try:
+
+        return audit_service.get_audit(audit_id)
+
+    except FileNotFoundError as exc:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        )
+
+
+# --------------------------------------------------
+# AUDIT RESULTS
+# --------------------------------------------------
+
+@app.get("/api/audits/{audit_id}/results")
+async def get_audit_results_endpoint(audit_id: str):
+
+    try:
+
+        return {
+            "status": "success",
+            "audit_id": audit_id,
+            "data": audit_service.get_audit_results(audit_id),
+        }
+
+    except FileNotFoundError as exc:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+        )
+
+    except RuntimeError as exc:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        )

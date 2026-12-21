@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 import {
   Activity,
   ArrowRight,
@@ -11,6 +13,11 @@ import {
 } from "lucide-react";
 
 import { auditData } from "../data/auditData";
+import { getFinalAssessment } from "../services/api";
+
+
+const layerCount = auditData.model.layers;
+
 
 function SectionHeading({ index, eyebrow, title, description }) {
   return (
@@ -26,8 +33,40 @@ function SectionHeading({ index, eyebrow, title, description }) {
   );
 }
 
-function ActivationLayerMap() {
-  const layers = Array.from({ length: 24 }, (_, index) => index);
+
+function getChangedLayerIndex(item) {
+  if (typeof item === "number") {
+    return item;
+  }
+
+  if (typeof item === "string") {
+    const match = item.match(/\d+/);
+    return match ? Number(match[0]) : null;
+  }
+
+  if (item && typeof item === "object") {
+    const value =
+      item.layer_index ??
+      item.layer ??
+      item.layer_id ??
+      item.index;
+
+    if (typeof value === "number") {
+      return value;
+    }
+
+    if (typeof value === "string") {
+      const match = value.match(/\d+/);
+      return match ? Number(match[0]) : null;
+    }
+  }
+
+  return null;
+}
+
+
+function ActivationLayerMap({ changedLayers }) {
+  const layers = Array.from({ length: layerCount }, (_, index) => index);
 
   return (
     <div className="activation-layer-map">
@@ -43,19 +82,29 @@ function ActivationLayerMap() {
       </div>
 
       <div className="activation-layer-grid">
-        {layers.map((layer) => (
-          <div
-            className="activation-layer-node"
-            key={layer}
-            title={`Layer ${layer}: no observed activation drift`}
-          >
-            <span className="activation-node-number">
-              {String(layer).padStart(2, "0")}
-            </span>
+        {layers.map((layer) => {
+          const hasDrift = changedLayers.includes(layer);
 
-            <span className="activation-node-indicator" />
-          </div>
-        ))}
+          return (
+            <div
+              className={`activation-layer-node ${
+                hasDrift ? "activation-layer-drift" : ""
+              }`}
+              key={layer}
+              title={`Layer ${layer}: ${
+                hasDrift
+                  ? "activation change reported"
+                  : "no observed activation drift"
+              }`}
+            >
+              <span className="activation-node-number">
+                {String(layer).padStart(2, "0")}
+              </span>
+
+              <span className="activation-node-indicator" />
+            </div>
+          );
+        })}
       </div>
 
       <div className="activation-output-node">
@@ -75,12 +124,15 @@ function ActivationLayerMap() {
         </span>
 
         <span className="activation-map-note">
-          All 24 transformer layers aligned in this comparison
+          {changedLayers.length === 0
+            ? `All ${layerCount} transformer layers aligned in this comparison`
+            : `${changedLayers.length} layers with reported activation changes`}
         </span>
       </div>
     </div>
   );
 }
+
 
 function MetricCard({ label, value, suffix, description, icon: Icon }) {
   return (
@@ -100,12 +152,15 @@ function MetricCard({ label, value, suffix, description, icon: Icon }) {
   );
 }
 
-function AgreementVisual() {
+
+function AgreementVisual({ agreement }) {
   return (
     <div className="agreement-visual">
       <div className="agreement-ring">
         <div className="agreement-ring-inner">
-          <span className="agreement-value">100%</span>
+          <span className="agreement-value">
+            {Number(agreement).toFixed(1)}%
+          </span>
           <span className="agreement-label">AGREEMENT</span>
         </div>
       </div>
@@ -114,7 +169,7 @@ function AgreementVisual() {
         <CheckCircle2 size={20} />
 
         <div>
-          <strong>Complete top-1 agreement</strong>
+          <strong>Top-1 prediction agreement</strong>
           <p>
             The evaluated base and candidate outputs selected the same
             top-ranked token across the recorded activation comparisons.
@@ -125,24 +180,40 @@ function AgreementVisual() {
   );
 }
 
-function DivergenceVisual() {
+
+function DivergenceVisual({ meanKL }) {
+  const divergence = Number(meanKL);
+  const normalizedWidth = Math.min(
+    Math.max(divergence * 100, 0),
+    100
+  );
+
   return (
     <div className="divergence-visual">
       <div className="divergence-header">
         <div>
           <span className="activation-eyebrow">MEAN KL DIVERGENCE</span>
-          <div className="divergence-value">0.0000</div>
+          <div className="divergence-value">
+            {divergence.toFixed(4)}
+          </div>
         </div>
 
         <span className="divergence-status">
           <CheckCircle2 size={14} />
-          No observed divergence
+          {divergence === 0
+            ? "No observed divergence"
+            : "Divergence measured"}
         </span>
       </div>
 
       <div className="divergence-scale">
         <div className="divergence-scale-track">
-          <div className="divergence-scale-marker" />
+          <div
+            className="divergence-scale-marker"
+            style={{
+              left: `${normalizedWidth}%`,
+            }}
+          />
         </div>
 
         <div className="divergence-scale-labels">
@@ -152,18 +223,151 @@ function DivergenceVisual() {
       </div>
 
       <p>
-        Mean KL divergence was zero in the evaluated comparison, indicating
-        matching recorded output distributions for this experiment.
+        {divergence === 0
+          ? "Mean KL divergence was zero in the evaluated comparison, indicating matching recorded output distributions for this experiment."
+          : "A non-zero mean KL divergence was measured. Further investigation is needed to understand the extent and significance of the observed distribution differences."}
       </p>
     </div>
   );
 }
 
+
+function mapReportToActivation(report) {
+  const activation =
+    report?.primary_candidate_evidence?.activation ?? {};
+
+  const summary = activation.summary ?? {};
+
+  const rawChangedLayers =
+    activation.layers_with_activation_changes ?? [];
+
+  const changedLayers = [
+    ...new Set(
+      rawChangedLayers
+        .map(getChangedLayerIndex)
+        .filter(
+          (layer) =>
+            Number.isInteger(layer) &&
+            layer >= 0 &&
+            layer < layerCount
+        )
+    ),
+  ];
+
+  return {
+    ...auditData.activation,
+
+    available: activation.available ?? false,
+
+    promptsEvaluated:
+      summary.prompts_analyzed ??
+      auditData.activation.promptsEvaluated,
+
+    layerStates:
+      summary.layers_analyzed ??
+      auditData.activation.layerStates,
+
+    agreement:
+      summary.next_token_agreement_percentage ??
+      auditData.activation.agreement,
+
+    meanKL:
+      summary.mean_next_token_kl_divergence ??
+      auditData.activation.meanKL,
+
+    changedLayers,
+    changedLayerCount: rawChangedLayers.length,
+  };
+}
+
+
 export default function ActivationAnalysis() {
-  const activation = auditData.activation;
+  const [activation, setActivation] = useState({
+    ...auditData.activation,
+    changedLayers: [],
+    changedLayerCount: 0,
+  });
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadActivationData() {
+      try {
+        setIsLoading(true);
+        setApiError(null);
+
+        const report = await getFinalAssessment();
+
+        if (isMounted) {
+          setActivation(mapReportToActivation(report));
+        }
+      } catch (error) {
+        if (isMounted) {
+          setApiError(error.message);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadActivationData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+
+  const changedLayers = activation.changedLayers ?? [];
+
+  const agreement = Number(activation.agreement);
+  const meanKL = Number(activation.meanKL);
+
 
   return (
     <main className="activation-page">
+
+      {/* API STATUS */}
+
+      {apiError && (
+        <div
+          role="alert"
+          style={{
+            padding: "12px 16px",
+            marginBottom: "20px",
+            border: "1px solid #B96943",
+            color: "#8D4930",
+            background: "#F5E8DF",
+            fontSize: "13px",
+          }}
+        >
+          Unable to retrieve the latest activation analysis.
+          Displaying available reference data.
+          <br />
+          <span>{apiError}</span>
+        </div>
+      )}
+
+      {isLoading && (
+        <div
+          role="status"
+          style={{
+            padding: "8px 0",
+            marginBottom: "12px",
+            fontSize: "12px",
+            opacity: 0.7,
+          }}
+        >
+          Synchronizing activation evidence...
+        </div>
+      )}
+
+
       {/* HERO */}
 
       <section className="activation-hero">
@@ -188,12 +392,12 @@ export default function ActivationAnalysis() {
           <div className="activation-hero-meta">
             <div>
               <span>BASE CHECKPOINT</span>
-              <strong>Qwen2.5-0.5B</strong>
+              <strong>{auditData.model.base}</strong>
             </div>
 
             <div>
               <span>CANDIDATE</span>
-              <strong>Synthetic Candidate</strong>
+              <strong>{auditData.model.candidate}</strong>
             </div>
 
             <div>
@@ -228,18 +432,32 @@ export default function ActivationAnalysis() {
         </div>
       </section>
 
+
       {/* STATUS STRIP */}
 
       <section className="activation-status-strip">
         <div>
           <span className="status-indicator" />
-          <strong>ANALYSIS COMPLETE</strong>
+          <strong>
+            {activation.available
+              ? "ANALYSIS COMPLETE"
+              : "ANALYSIS STATUS UNKNOWN"}
+          </strong>
         </div>
 
-        <span>5 prompts evaluated</span>
-        <span>25 recorded layer states</span>
-        <span>24 transformer layers</span>
+        <span>
+          {activation.promptsEvaluated} prompts evaluated
+        </span>
+
+        <span>
+          {activation.layerStates} recorded layer states
+        </span>
+
+        <span>
+          {layerCount} transformer layers
+        </span>
       </section>
+
 
       {/* METRICS */}
 
@@ -260,7 +478,7 @@ export default function ActivationAnalysis() {
 
         <MetricCard
           label="Top-1 agreement"
-          value={activation.agreement}
+          value={agreement.toFixed(1)}
           suffix="%"
           description="Matching top-ranked tokens"
           icon={CheckCircle2}
@@ -268,11 +486,12 @@ export default function ActivationAnalysis() {
 
         <MetricCard
           label="Mean KL divergence"
-          value={activation.meanKL.toFixed(4)}
+          value={meanKL.toFixed(4)}
           description="Measured distribution divergence"
           icon={Activity}
         />
       </section>
+
 
       {/* LAYER MAP */}
 
@@ -281,7 +500,7 @@ export default function ActivationAnalysis() {
           index="01"
           eyebrow="LAYER-BY-LAYER INSPECTION"
           title="The activation landscape"
-          description="A structural view of the transformer's 24 layers. Select a layer visually to inspect its position in the model."
+          description="A structural view of the transformer's 24 layers. The map reflects the layer-level activation evidence available in the consolidated report."
         />
 
         <div className="activation-panel">
@@ -293,13 +512,18 @@ export default function ActivationAnalysis() {
 
             <span className="activation-panel-tag">
               <CheckCircle2 size={14} />
-              ALIGNED
+              {changedLayers.length === 0
+                ? "ALIGNED"
+                : `${changedLayers.length} CHANGED`}
             </span>
           </div>
 
-          <ActivationLayerMap />
+          <ActivationLayerMap
+            changedLayers={changedLayers}
+          />
         </div>
       </section>
+
 
       {/* COMPARISON */}
 
@@ -320,7 +544,7 @@ export default function ActivationAnalysis() {
               </div>
             </div>
 
-            <AgreementVisual />
+            <AgreementVisual agreement={agreement} />
           </div>
 
           <div className="activation-panel">
@@ -331,10 +555,11 @@ export default function ActivationAnalysis() {
               </div>
             </div>
 
-            <DivergenceVisual />
+            <DivergenceVisual meanKL={meanKL} />
           </div>
         </div>
       </section>
+
 
       {/* METHOD */}
 
@@ -385,6 +610,7 @@ export default function ActivationAnalysis() {
         </div>
       </section>
 
+
       {/* LIMITATIONS */}
 
       <section className="activation-interpretation">
@@ -395,17 +621,39 @@ export default function ActivationAnalysis() {
         <div>
           <span className="activation-eyebrow">RESEARCH INTERPRETATION</span>
 
-          <h3>No activation drift observed in this evaluation.</h3>
+          <h3>
+            {meanKL === 0 && changedLayers.length === 0
+              ? "No activation drift observed in this evaluation."
+              : "Activation differences require investigation."}
+          </h3>
 
           <p>
-            The evaluated base and candidate checkpoints showed matching
-            activation measurements across the recorded prompt set.
-            This result is limited to the tested inputs and measurement
+            The evaluated base and candidate checkpoints showed
+            {meanKL === 0 && changedLayers.length === 0
+              ? " matching reported activation measurements across the recorded prompt set."
+              : " measurable differences in the reported activation evidence."}
+            {" "}This result is limited to the tested inputs and measurement
             methodology. It does not establish that the underlying model
             is safe, unbiased, or free from hidden behaviours.
           </p>
         </div>
       </section>
+
+
+      {/* FOOTER */}
+
+      <footer className="overview-footer">
+        <span>MODELAUDIT · ACTIVATION ANALYSIS</span>
+
+        <span>
+          {apiError
+            ? "USING REFERENCE DATA"
+            : isLoading
+              ? "SYNCHRONIZING"
+              : "LIVE REPORT DATA"}
+        </span>
+      </footer>
+
     </main>
   );
 }

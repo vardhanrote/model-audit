@@ -86,7 +86,7 @@ class ReportBuilder:
             "evidence_analysis", {}
         )
 
-        integrity = unified_evidence.get("integrity", {})
+        integrity = unified_evidence.get("integrity") or {}
 
         # Explicitly mark integrity evidence as available
         integrity["available"] = bool(integrity)
@@ -148,23 +148,27 @@ class ReportBuilder:
 
     def extract_supplementary_experiments(self, unified):
 
-        experiments = unified.get(
-            "supplementary_experiments", {}
-        )
+        unified = unified or {}
 
-        localization = experiments.get("localization", {})
+        experiments = unified.get(
+            "supplementary_experiments"
+        ) or {}
+
+        localization = experiments.get(
+            "localization"
+        ) or {}
 
         mitigation = experiments.get(
-            "mitigation_validation", {}
-        )
+            "mitigation_validation"
+        ) or {}
 
         return {
 
             "localization_experiment": {
                 "available": bool(localization),
                 "experiment": localization.get("experiment"),
-                "summary": localization.get("summary", {}),
-                "metrics": localization.get("metrics", {}),
+                "summary": localization.get("summary") or {},
+                "metrics": localization.get("metrics") or {},
                 "note": localization.get(
                     "note",
                     "Separate controlled experiment."

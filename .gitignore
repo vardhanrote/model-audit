@@ -20,15 +20,31 @@ models/
 *.pt
 *.pth
 *.onnx
+*.ckpt
+*.gguf
+# Tiny test fixtures are needed by the test suite
+!tests/fixtures/**/*.safetensors
+
+# Audit run outputs (generated per audit by the API)
+reports/audit_runs/
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+dist-ssr/
 
 # Environment variables and secrets
 .env
 .env.*
+*.local
+*.pem
+*.key
 !.env.example
 
 # IDE and editor
 .vscode/
 .idea/
+.claude/settings.local.json
 
 # Operating system
 .DS_Store
