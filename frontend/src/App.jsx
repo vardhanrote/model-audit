@@ -11,6 +11,8 @@ import Reports from "./pages/Reports";
 import AuditSelector from "./components/common/AuditSelector";
 import { AuditSelectionProvider } from "./context/AuditSelectionContext";
 import AuthGate from "./components/auth/AuthGate";
+import DemoBanner from "./components/common/DemoBanner";
+import { DEMO_MODE } from "./services/api";
 
 function AppLayout() {
   return (
@@ -18,6 +20,8 @@ function AppLayout() {
       <Sidebar />
 
       <div className="main-content">
+        <DemoBanner />
+
         <header className="topbar">
           <div className="topbar-left">
             <span className="topbar-brand">MODELAUDIT</span>
@@ -28,7 +32,7 @@ function AppLayout() {
           <div className="topbar-right">
             <AuditSelector />
             <span className="engine-indicator" />
-            ENGINE · LOCAL
+            {DEMO_MODE ? "ENGINE · DEMO" : "ENGINE · LOCAL"}
           </div>
         </header>
 
@@ -36,7 +40,11 @@ function AppLayout() {
 
           <Route path="/reports" element={<Reports />} />
           
-          <Route path="/new-audit" element={<NewAudit />} />
+          {/* The read-only demo cannot run audits. */}
+          <Route
+            path="/new-audit"
+            element={DEMO_MODE ? <Navigate to="/" replace /> : <NewAudit />}
+          />
 
           <Route
             path="/triggers"
@@ -64,7 +72,6 @@ function AppLayout() {
           />
 
           <Route path="/" element={<Overview />} />
-          <Route path="/new-audit" element={<NewAudit />} />
 
           <Route
             path="*"

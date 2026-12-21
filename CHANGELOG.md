@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Read-only demo mode for the frontend (`VITE_DEMO_MODE=true`, or `npm run build:demo` / `npm run dev:demo`). It reads saved audits from `frontend/public/demo/` instead of the API, hides New Audit, cancel, delete and sign-in, and shows a Demo banner. Normal builds are unchanged.
+- `npm run export-demo -- <audit id> ...` copies completed audits from `reports/audit_runs/` into `frontend/public/demo/` and shortens local folder paths.
+- Two saved audits bundled as demo data: "Candidate Security" (all stages) and "Candidate Assessment" (activation, behavioral and trigger stages turned off).
+- `frontend/vercel.json` for hosting the demo on Vercel (demo build, `dist` output, page-link rewrite).
 - Optional password: set `MODELAUDIT_PASSWORD` and every `/api` route except health and sign-in needs a session token. The web app shows a sign-in screen and a sign-out button. Failed sign-ins are limited to 5 per 5 minutes per address.
 - `GET /api/models` lists the folders in the models directory. The New Audit page picks the base and candidate from drop-downs instead of typed paths.
 - Cancel and delete audits: `POST /api/audits/{id}/cancel` (a running audit stops between stages) and `DELETE /api/audits/{id}`, with buttons and confirmations on the New Audit page, and a new **Previous audits** list. New status `CANCELLED`.

@@ -6,9 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:demo": "vite build --mode demo",
+    "dev:demo": "vite --mode demo",
+    "export-demo": "node scripts/export-demo.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test src/utils/auth.test.js src/utils/activationLayers.test.js src/utils/auditRun.test.js src/utils/auditSelection.test.js src/utils/reportData.test.js src/utils/pageMappers.test.js"
+    "test": "node --test src/utils/auth.test.js src/utils/activationLayers.test.js src/utils/auditRun.test.js src/utils/auditSelection.test.js src/utils/reportData.test.js src/utils/pageMappers.test.js src/utils/demo.test.js scripts/export-demo.test.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",

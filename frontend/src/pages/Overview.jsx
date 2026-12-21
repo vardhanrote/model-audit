@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { NOT_AVAILABLE, display } from "../utils/reportData";
+import { DEMO_MODE } from "../services/api";
 import AuditStatusNotice from "../components/common/AuditStatusNotice";
 import { useAuditReport, useModelInfo } from "../hooks/useAuditSelection";
 
@@ -110,14 +111,25 @@ export default function Overview() {
 
           <div className="hero-actions">
 
-            <button
-              className="primary-action"
-              onClick={() => navigate("/new-audit")}
-            >
-              <ScanSearch size={17} />
-              Start New Audit
-              <ArrowUpRight size={17} />
-            </button>
+            {DEMO_MODE ? (
+              <button
+                className="primary-action"
+                onClick={() => navigate("/reports")}
+              >
+                <ScanSearch size={17} />
+                View Audit Reports
+                <ArrowUpRight size={17} />
+              </button>
+            ) : (
+              <button
+                className="primary-action"
+                onClick={() => navigate("/new-audit")}
+              >
+                <ScanSearch size={17} />
+                Start New Audit
+                <ArrowUpRight size={17} />
+              </button>
+            )}
 
             <button
               className="secondary-action"

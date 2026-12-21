@@ -40,12 +40,15 @@ modelaudit/
 │   ├── localization/       supplementary layer localization and mitigation experiments
 │   └── cli.py              ingestion command line (also used as stage 1 of the pipeline)
 ├── frontend/               React + Vite web app
-│   └── src/
-│       ├── pages/          Overview, New Audit, Model Inspection, Static/Activation/
-│       │                   Behavioral/Trigger Analysis, Reports
-│       ├── context/, hooks/    which audit is selected and loading its reports
-│       ├── services/api.js     calls to the backend
-│       └── utils/          pure helpers, each with a *.test.js file
+│   ├── src/
+│   │   ├── pages/          Overview, New Audit, Model Inspection, Static/Activation/
+│   │   │                   Behavioral/Trigger Analysis, Reports
+│   │   ├── context/, hooks/    which audit is selected and loading its reports
+│   │   ├── services/api.js     calls to the backend (or the demo files in demo mode)
+│   │   └── utils/          pure helpers, each with a *.test.js file
+│   ├── public/demo/        saved audits for the read-only demo (made by npm run export-demo)
+│   ├── scripts/export-demo.mjs copies saved audits into public/demo/
+│   └── vercel.json         settings for hosting the demo on Vercel
 ├── tests/                  pytest suite (fixtures/ holds tiny safetensors files)
 ├── models/                 your model folders (not in git)
 ├── reports/                older single-run reports; per-audit output goes to reports/audit_runs/<audit id>/
@@ -219,9 +222,44 @@ npm test
 npm run lint
 ```
 
-`npm test` runs the helper tests in `src/utils/*.test.js` with Node's built-in test runner.
+`npm test` runs the helper tests in `src/utils/*.test.js` and `scripts/*.test.mjs` with Node's built-in test runner.
 
 The same checks run on GitHub for every push and pull request (`.github/workflows/ci.yml`). CI installs the Python dependencies without torch and transformers, so the torch-only tests are skipped there.
+
+## Read-only demo
+
+The frontend can be built as a static, read-only demo that needs no backend. It shows saved audits from `frontend/public/demo/` and works on free static hosting such as Vercel.
+
+In demo mode:
+
+- the API is never called; audits and reports are read from the demo files
+- New Audit, cancel, delete and the password sign-in are hidden
+- a **Demo** banner is shown at the top of every page
+
+Turn it on with either `VITE_DEMO_MODE=true` or the `demo` build mode:
+
+```powershell
+cd frontend
+npm run dev:demo      # try it locally at http://localhost:5173
+npm run build:demo    # static files in frontend/dist
+```
+
+A normal `npm run build` is unchanged and still talks to the API.
+
+### Updating the demo audits
+
+Run an audit as usual, then copy it (and any others you want to show) into the demo folder. Only completed audits can be exported. The script replaces `public/demo/` and shortens local folder paths (such as `C:\Users\...\models\base`) to `models/base`, so no machine paths are published.
+
+```powershell
+cd frontend
+npm run export-demo -- <audit id> <audit id>
+```
+
+Audit ids are the folder names in `reports/audit_runs/`. Commit the changed `frontend/public/demo/` folder.
+
+### Hosting the demo on Vercel
+
+`frontend/vercel.json` already sets the install command, the demo build (`npm run build:demo`), the output folder (`dist`) and a rewrite so page links such as `/reports` load the app. In Vercel, import the GitHub repository and set **Root Directory** to `frontend`. No environment variables are needed.
 
 ## Documentation
 

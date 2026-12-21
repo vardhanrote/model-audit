@@ -1,14 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { getAuthStatus, logout } from "../../services/api";
+import { DEMO_MODE, getAuthStatus, logout } from "../../services/api";
 import { AuthContext } from "../../context/authContext";
 import { UNAUTHORIZED_EVENT, resolveAuthState } from "../../utils/auth";
 import LoginScreen from "./LoginScreen";
 
+// The read-only demo has no API and no password: it always opens.
+const DEMO_AUTH = { authRequired: false, signOut: () => {} };
+
+export default function AuthGate({ children }) {
+  if (DEMO_MODE) {
+    return (
+      <AuthContext.Provider value={DEMO_AUTH}>{children}</AuthContext.Provider>
+    );
+  }
+
+  return <ApiAuthGate>{children}</ApiAuthGate>;
+}
+
 // Asks the API whether a password is configured. Without one the app
 // opens as before; with one, the sign-in screen is shown until the
 // browser has a valid session token.
-export default function AuthGate({ children }) {
+function ApiAuthGate({ children }) {
   const [state, setState] = useState("loading");
   const [authRequired, setAuthRequired] = useState(false);
   const [error, setError] = useState("");

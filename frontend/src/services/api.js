@@ -5,6 +5,19 @@ import {
   resolveApiBaseUrl,
   withToken,
 } from "../utils/auth";
+import {
+  DEMO_READ_ONLY_MESSAGE,
+  demoHtmlReportUrl,
+  isDemoMode,
+  resolveDemoRequest,
+} from "../utils/demo";
+
+// Read-only demo: saved audits are read from public/demo/ and the API
+// is never called. Turned on by VITE_DEMO_MODE=true or `--mode demo`.
+export const DEMO_MODE = isDemoMode(
+  import.meta.env.VITE_DEMO_MODE,
+  import.meta.env.MODE
+);
 
 // `??` (not `||`): an empty VITE_API_BASE_URL means the API is on the
 // same origin as the page; only a missing value uses the local API.
@@ -34,7 +47,48 @@ export function setAuthToken(token) {
   }
 }
 
+// Demo mode: answer from the static files bundled with the frontend.
+async function demoRequest(endpoint, options = {}) {
+  const target = resolveDemoRequest(
+    endpoint,
+    options.method || "GET",
+    import.meta.env.BASE_URL
+  );
+
+  if (!target) {
+    throw new Error(DEMO_READ_ONLY_MESSAGE);
+  }
+
+  if (target.value) {
+    return target.value;
+  }
+
+  let response;
+
+  try {
+    response = await fetch(target.file, {
+      headers: { Accept: "application/json" },
+    });
+  } catch {
+    throw new Error("Unable to load the demo data.");
+  }
+
+  // A missing file can come back as the app's index.html, so anything
+  // that is not JSON counts as "not in the demo".
+  const contentType = response.headers.get("content-type") || "";
+
+  if (!response.ok || !contentType.includes("application/json")) {
+    throw new Error("This report is not part of the demo.");
+  }
+
+  return response.json();
+}
+
 async function request(endpoint, options = {}) {
+  if (DEMO_MODE) {
+    return demoRequest(endpoint, options);
+  }
+
   let response;
 
   try {
@@ -222,6 +276,10 @@ export async function getAuditStageReport(auditId, stage) {
 
 // Opened in a new tab, so the session token goes in the query string.
 export function getAuditHtmlReportUrl(auditId) {
+  if (DEMO_MODE) {
+    return demoHtmlReportUrl(auditId, import.meta.env.BASE_URL);
+  }
+
   return withToken(
     `${API_BASE_URL}/api/audits/${encodeURIComponent(auditId)}/reports/html`,
     getAuthToken()

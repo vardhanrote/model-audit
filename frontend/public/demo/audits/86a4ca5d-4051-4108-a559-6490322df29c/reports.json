@@ -1,0 +1,47 @@
+{
+  "audit_id": "86a4ca5d-4051-4108-a559-6490322df29c",
+  "status": "COMPLETED",
+  "stages": [
+    {
+      "stage": "integrity",
+      "filename": "base_self_check.json",
+      "available": true
+    },
+    {
+      "stage": "static",
+      "filename": "static_analysis.json",
+      "available": true
+    },
+    {
+      "stage": "activation",
+      "filename": "activation_analysis.json",
+      "available": true
+    },
+    {
+      "stage": "behavioral",
+      "filename": "behavioral_analysis.json",
+      "available": true
+    },
+    {
+      "stage": "triggers",
+      "filename": "trigger_analysis.json",
+      "available": true
+    },
+    {
+      "stage": "risk_assessment",
+      "filename": "unified_risk_assessment.json",
+      "available": true
+    },
+    {
+      "stage": "explainability",
+      "filename": "explainability_report.json",
+      "available": true
+    },
+    {
+      "stage": "final",
+      "filename": "final_modelaudit_report.json",
+      "available": true
+    }
+  ],
+  "html_available": true
+}

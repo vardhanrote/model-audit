@@ -14,6 +14,7 @@ import {
 import { NavLink } from "react-router-dom";
 
 import { AuthContext } from "../../context/authContext";
+import { DEMO_MODE } from "../../services/api";
 
 const navigation = [
   {
@@ -58,6 +59,11 @@ const navigation = [
   },
 ];
 
+// The read-only demo cannot run audits, so New Audit is left out.
+const visibleNavigation = DEMO_MODE
+  ? navigation.filter((item) => item.path !== "/new-audit")
+  : navigation;
+
 export default function Sidebar() {
   const { authRequired, signOut } = useContext(AuthContext);
 
@@ -70,7 +76,7 @@ export default function Sidebar() {
 
       <nav className="sidebar-navigation">
 
-        {navigation.map((item) => {
+        {visibleNavigation.map((item) => {
           const Icon = item.icon;
 
           return (
@@ -106,7 +112,7 @@ export default function Sidebar() {
           </button>
         )}
 
-        <span className="sidebar-version">v0.1.0</span>
+        <span className="sidebar-version">{DEMO_MODE ? "DEMO" : "v0.1.0"}</span>
       </div>
 
     </aside>

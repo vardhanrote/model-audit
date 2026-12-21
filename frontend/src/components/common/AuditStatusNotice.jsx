@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 import { useAuditSelection } from "../../hooks/useAuditSelection";
+import { DEMO_MODE } from "../../services/api";
 import { formatAuditLabel } from "../../utils/auditSelection";
 
 const STAGE_LABELS = {
@@ -71,9 +72,21 @@ function describe(state, audit, stage, error) {
 // Shown in place of a page's content when there is no data to display.
 export default function AuditStatusNotice({ state, stage }) {
   const { audit, error, reload } = useAuditSelection();
-  const content = describe(state, audit, stage, error);
+  const described = describe(state, audit, stage, error);
 
-  if (!content) return null;
+  if (!described) return null;
+
+  // The read-only demo has no New Audit page to send people to.
+  const content = DEMO_MODE
+    ? {
+        ...described,
+        body:
+          state === "stage-not-run"
+            ? `This audit has no ${STAGE_LABELS[stage] || "stage"} report because the module was turned off. Choose the other demo audit in the top bar to see it.`
+            : described.body,
+        newAudit: false,
+      }
+    : described;
 
   return (
     <section

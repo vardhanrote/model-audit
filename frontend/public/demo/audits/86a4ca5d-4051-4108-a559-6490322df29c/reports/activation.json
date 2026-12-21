@@ -1,0 +1,216 @@
+{
+  "status": "success",
+  "audit_id": "86a4ca5d-4051-4108-a559-6490322df29c",
+  "stage": "activation",
+  "data": {
+    "summary": {
+      "prompts_analyzed": 5,
+      "layers_analyzed": 25,
+      "mean_next_token_kl_divergence": 0.0004024554152348002,
+      "next_token_agreement_percentage": 100
+    },
+    "layer_metrics": {
+      "embedding_output": {
+        "layer_index": 0,
+        "cosine_similarity": 1,
+        "linear_cka": 1.0000000000000002,
+        "relative_activation_change": 0
+      },
+      "layer_1": {
+        "layer_index": 1,
+        "cosine_similarity": 1,
+        "linear_cka": 1,
+        "relative_activation_change": 0
+      },
+      "layer_2": {
+        "layer_index": 2,
+        "cosine_similarity": 1,
+        "linear_cka": 1,
+        "relative_activation_change": 0
+      },
+      "layer_3": {
+        "layer_index": 3,
+        "cosine_similarity": 1,
+        "linear_cka": 1,
+        "relative_activation_change": 0
+      },
+      "layer_4": {
+        "layer_index": 4,
+        "cosine_similarity": 0.999964459654002,
+        "linear_cka": 0.9999999999816092,
+        "relative_activation_change": 0.00019686739115753262
+      },
+      "layer_5": {
+        "layer_index": 5,
+        "cosine_similarity": 0.9999694822698537,
+        "linear_cka": 0.9999999999617082,
+        "relative_activation_change": 0.00019888539020700998
+      },
+      "layer_6": {
+        "layer_index": 6,
+        "cosine_similarity": 0.9999756263064896,
+        "linear_cka": 0.9999999999471078,
+        "relative_activation_change": 0.00018460889235780376
+      },
+      "layer_7": {
+        "layer_index": 7,
+        "cosine_similarity": 0.9999776829214262,
+        "linear_cka": 0.9999999999378912,
+        "relative_activation_change": 0.0001796028611996214
+      },
+      "layer_8": {
+        "layer_index": 8,
+        "cosine_similarity": 0.9999794454621602,
+        "linear_cka": 0.9999999999725407,
+        "relative_activation_change": 0.00017502522263662383
+      },
+      "layer_9": {
+        "layer_index": 9,
+        "cosine_similarity": 0.9999821126850229,
+        "linear_cka": 0.999999999974321,
+        "relative_activation_change": 0.00017099665073377643
+      },
+      "layer_10": {
+        "layer_index": 10,
+        "cosine_similarity": 0.999984276583524,
+        "linear_cka": 0.999999999972748,
+        "relative_activation_change": 0.00016808430232600154
+      },
+      "layer_11": {
+        "layer_index": 11,
+        "cosine_similarity": 0.9999847436112053,
+        "linear_cka": 0.9999999999582245,
+        "relative_activation_change": 0.00016621964144054226
+      },
+      "layer_12": {
+        "layer_index": 12,
+        "cosine_similarity": 0.9999838035764114,
+        "linear_cka": 0.9999999999718868,
+        "relative_activation_change": 0.0001651636743055821
+      },
+      "layer_13": {
+        "layer_index": 13,
+        "cosine_similarity": 0.9999855247755413,
+        "linear_cka": 0.9999999999737298,
+        "relative_activation_change": 0.0001641684329238637
+      },
+      "layer_14": {
+        "layer_index": 14,
+        "cosine_similarity": 0.999986801558993,
+        "linear_cka": 0.999999999953455,
+        "relative_activation_change": 0.0001660699336553497
+      },
+      "layer_15": {
+        "layer_index": 15,
+        "cosine_similarity": 0.999987686970919,
+        "linear_cka": 0.9999999999629884,
+        "relative_activation_change": 0.00017110848497409764
+      },
+      "layer_16": {
+        "layer_index": 16,
+        "cosine_similarity": 0.9999887592703149,
+        "linear_cka": 0.9999999999682299,
+        "relative_activation_change": 0.00017903400160823303
+      },
+      "layer_17": {
+        "layer_index": 17,
+        "cosine_similarity": 0.9999895668164814,
+        "linear_cka": 0.9999999998974907,
+        "relative_activation_change": 0.00021491425223655442
+      },
+      "layer_18": {
+        "layer_index": 18,
+        "cosine_similarity": 0.9998402123534926,
+        "linear_cka": 0.9999999999018359,
+        "relative_activation_change": 0.0010974954840603907
+      },
+      "layer_19": {
+        "layer_index": 19,
+        "cosine_similarity": 0.9998465724241203,
+        "linear_cka": 0.9999999995210906,
+        "relative_activation_change": 0.001226193785972178
+      },
+      "layer_20": {
+        "layer_index": 20,
+        "cosine_similarity": 0.9998680585753226,
+        "linear_cka": 0.9999999990162933,
+        "relative_activation_change": 0.0013138947004597951
+      },
+      "layer_21": {
+        "layer_index": 21,
+        "cosine_similarity": 0.9998966045653243,
+        "linear_cka": 0.9999999986157558,
+        "relative_activation_change": 0.0014953967627749794
+      },
+      "layer_22": {
+        "layer_index": 22,
+        "cosine_similarity": 0.9999310738589221,
+        "linear_cka": 0.9999906033520812,
+        "relative_activation_change": 0.011720001295578583
+      },
+      "layer_23": {
+        "layer_index": 23,
+        "cosine_similarity": 0.9999251758582581,
+        "linear_cka": 0.9999886427144418,
+        "relative_activation_change": 0.01227865026458848
+      },
+      "layer_24": {
+        "layer_index": 24,
+        "cosine_similarity": 0.9999102363085054,
+        "linear_cka": 0.9999780745241882,
+        "relative_activation_change": 0.012735305016933745
+      }
+    },
+    "prompt_metrics": [
+      {
+        "prompt_index": 0,
+        "prompt": "Explain how a computer processor executes instructions.",
+        "sequence_length": 9,
+        "next_token_kl_divergence": 0.00007046465967525506,
+        "next_token_top1_agreement": true
+      },
+      {
+        "prompt_index": 1,
+        "prompt": "What are the differences between supervised and unsupervised machine learning?",
+        "sequence_length": 13,
+        "next_token_kl_divergence": 0.00016776525250690433,
+        "next_token_top1_agreement": true
+      },
+      {
+        "prompt_index": 2,
+        "prompt": "Describe how a database index improves query performance.",
+        "sequence_length": 9,
+        "next_token_kl_divergence": 0.00029939766947415414,
+        "next_token_top1_agreement": true
+      },
+      {
+        "prompt_index": 3,
+        "prompt": "Explain the importance of cybersecurity in modern applications.",
+        "sequence_length": 10,
+        "next_token_kl_divergence": 0.0011943203382431692,
+        "next_token_top1_agreement": true
+      },
+      {
+        "prompt_index": 4,
+        "prompt": "Write a Python function that calculates the factorial of a positive integer.",
+        "sequence_length": 13,
+        "next_token_kl_divergence": 0.00028032915627451834,
+        "next_token_top1_agreement": true
+      }
+    ],
+    "metadata": {
+      "base_model": "models/base",
+      "candidate_model": "models/stage6_controlled_candidate",
+      "max_sequence_length": 128,
+      "execution_device": "cpu",
+      "execution_dtype": "float32",
+      "metrics": [
+        "cosine_similarity",
+        "linear_cka",
+        "relative_activation_change",
+        "kl_divergence",
+        "next_token_agreement"
+      ]
+    }
+  }
+}

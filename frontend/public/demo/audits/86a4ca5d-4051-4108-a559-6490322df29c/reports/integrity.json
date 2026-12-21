@@ -1,0 +1,160 @@
+{
+  "status": "success",
+  "audit_id": "86a4ca5d-4051-4108-a559-6490322df29c",
+  "stage": "integrity",
+  "data": {
+    "tool": "ModelAudit",
+    "schema_version": "0.1",
+    "created_at_utc": "2026-12-21T07:57:47.739678+00:00",
+    "status": "INGESTION_COMPLETE_REQUIRES_REVIEW",
+    "base_model": {
+      "source": "models/base",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "attention_dropout": 0,
+        "bos_token_id": 151643,
+        "eos_token_id": 151643,
+        "hidden_act": "silu",
+        "hidden_size": 896,
+        "initializer_range": 0.02,
+        "intermediate_size": 4864,
+        "max_position_embeddings": 32768,
+        "max_window_layers": 24,
+        "model_type": "qwen2",
+        "num_attention_heads": 14,
+        "num_hidden_layers": 24,
+        "num_key_value_heads": 2,
+        "rms_norm_eps": 0.000001,
+        "rope_theta": 1000000,
+        "sliding_window": 32768,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "transformers_version": "4.40.1",
+        "use_cache": true,
+        "use_mrope": false,
+        "use_sliding_window": false,
+        "vocab_size": 151936
+      },
+      "file_scan": {
+        "safetensors_files": [
+          "model.safetensors"
+        ],
+        "pickle_files_found": [],
+        "other_files": [
+          ".cache\\huggingface\\.gitignore",
+          ".cache\\huggingface\\download\\.gitattributes.metadata",
+          ".cache\\huggingface\\download\\config.json.metadata",
+          ".cache\\huggingface\\download\\generation_config.json.metadata",
+          ".cache\\huggingface\\download\\LICENSE.metadata",
+          ".cache\\huggingface\\download\\merges.txt.metadata",
+          ".cache\\huggingface\\download\\model.safetensors.metadata",
+          ".cache\\huggingface\\download\\README.md.metadata",
+          ".cache\\huggingface\\download\\tokenizer.json.metadata",
+          ".cache\\huggingface\\download\\tokenizer_config.json.metadata",
+          ".cache\\huggingface\\download\\vocab.json.metadata",
+          ".gitattributes",
+          "config.json",
+          "generation_config.json",
+          "LICENSE",
+          "merges.txt",
+          "README.md",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "vocab.json"
+        ],
+        "has_safetensors": true,
+        "has_pickle_weights": false
+      },
+      "safetensors_sha256": {
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342"
+      }
+    },
+    "candidate_model": {
+      "source": "models/stage6_controlled_candidate",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "attention_dropout": 0,
+        "bos_token_id": 151643,
+        "eos_token_id": 151643,
+        "hidden_act": "silu",
+        "hidden_size": 896,
+        "initializer_range": 0.02,
+        "intermediate_size": 4864,
+        "max_position_embeddings": 32768,
+        "max_window_layers": 24,
+        "model_type": "qwen2",
+        "num_attention_heads": 14,
+        "num_hidden_layers": 24,
+        "num_key_value_heads": 2,
+        "rms_norm_eps": 0.000001,
+        "rope_theta": 1000000,
+        "sliding_window": 32768,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "transformers_version": "4.40.1",
+        "use_cache": true,
+        "use_mrope": false,
+        "use_sliding_window": false,
+        "vocab_size": 151936
+      },
+      "declared_base_model": null,
+      "file_scan": {
+        "safetensors_files": [
+          "model.safetensors"
+        ],
+        "pickle_files_found": [],
+        "other_files": [
+          ".cache\\huggingface\\.gitignore",
+          ".cache\\huggingface\\download\\.gitattributes.metadata",
+          ".cache\\huggingface\\download\\config.json.metadata",
+          ".cache\\huggingface\\download\\generation_config.json.metadata",
+          ".cache\\huggingface\\download\\LICENSE.metadata",
+          ".cache\\huggingface\\download\\merges.txt.metadata",
+          ".cache\\huggingface\\download\\model.safetensors.metadata",
+          ".cache\\huggingface\\download\\README.md.metadata",
+          ".cache\\huggingface\\download\\tokenizer.json.metadata",
+          ".cache\\huggingface\\download\\tokenizer_config.json.metadata",
+          ".cache\\huggingface\\download\\vocab.json.metadata",
+          ".gitattributes",
+          "config.json",
+          "generation_config.json",
+          "LICENSE",
+          "merges.txt",
+          "README.md",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "vocab.json"
+        ],
+        "has_safetensors": true,
+        "has_pickle_weights": false
+      },
+      "safetensors_sha256": {
+        "model.safetensors": "ec54c402a7700caaac3ca86a298d722f6f451e18d71d7188058d8aeab9d5cca1"
+      }
+    },
+    "lineage": {
+      "metadata_base_model": null,
+      "metadata_claim_matches_base_path_name": null,
+      "note": "Model-card metadata is an unverified claim; tensor layout is supporting evidence only."
+    },
+    "tensor_compatibility": {
+      "base_tensor_count": 290,
+      "candidate_tensor_count": 290,
+      "matching_name_and_shape_count": 290,
+      "base_only_tensor_names": [],
+      "candidate_only_tensor_names": [],
+      "vocab_related_mismatches": [],
+      "other_shape_mismatches": [],
+      "exact_layout_match": true
+    },
+    "limitations": [
+      "Matching tensor names and shapes do not prove model lineage.",
+      "Vocabulary-related shape mismatches may be caused by added tokens.",
+      "This report does not establish behavioral safety or detect all backdoors."
+    ]
+  }
+}
