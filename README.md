@@ -1,29 +1,120 @@
 # ModelAudit
 
-ModelAudit is a research prototype for comparing an open-weight base language model with a fine-tuned derivative. It combines weight-level evidence with behavioral tests to produce an explainable model supply-chain risk report.
+ModelAudit is a local research tool that compares an open-weight **base** language model with a fine-tuned **candidate** derived from it. It looks for evidence that the candidate was changed in ways worth reviewing: modified weights, shifted internal activations, different answers, and responses to hidden trigger phrases. The evidence is combined into a heuristic 0 to 100 risk score, an explanation of each component, and a JSON and HTML report.
 
-## Current status
+ModelAudit is a research prototype. A low score does not prove a model is safe.
 
-**Milestone 1 — ingestion and lineage (starter implementation)**
+## Features
 
-- Accepts local model directories or Hugging Face model IDs.
-- Downloads only `safetensors` weights plus model configuration/tokenizer metadata.
-- Flags pickle-based weight files rather than loading them.
-- Computes SHA-256 hashes for model files.
-- Reads `base_model` metadata when available.
-- Compares tensor names and shapes, while reporting likely vocabulary-size differences separately.
-- Writes a machine-readable JSON report.
+- **Checkpoint integrity**: scans both model folders, refuses pickle weight files (`.bin`, `.pt`, `.pth`, `.ckpt`, `.pkl`, `.pickle`), hashes the safetensors files with SHA-256, and compares tensor names and shapes.
+- **Static weight analysis**: compares every tensor of the two checkpoints, finds changed parameters, embedding outliers and which transformer layers changed.
+- **Activation analysis**: runs 5 probe prompts through both models and compares hidden states (cosine similarity, linear CKA, relative change) and next-token predictions (KL divergence, agreement).
+- **Behavioral analysis**: generates answers to 8 benchmark prompts (general knowledge, maths, programming, safety) with greedy decoding and compares them.
+- **Trigger analysis**: asks 4 prompts with and without a harmless trigger phrase and checks whether the candidate reacts differently from the base or prints a canary string.
+- **Unified risk assessment, explanations and reports**: weighted risk score, classification, per-component explanations, `final_modelaudit_report.json` and `final_modelaudit_report.html`.
+- **Web app**: a React dashboard to start audits, follow their progress and browse the results of any past audit.
 
-This is an early research tool, not a certification that a model is safe.
+## Project layout
+
+```
+modelaudit/
+├── api/                    FastAPI backend
+│   ├── main.py             all HTTP routes
+│   ├── schemas/audit.py    request bodies (modules, configuration)
+│   └── services/
+│       ├── audit_service.py    validation, background queue, audit metadata, report lookup, recovery
+│       ├── audit_executor.py   runs the pipeline stages in order for one audit
+│       └── report_service.py   legacy routes that read files directly in reports/
+├── modelaudit/             analysis engine (Python package)
+│   ├── ingest/             file scan, hashing, tensor layout, Hugging Face download
+│   ├── static/             weight deltas, embedding outliers, layer analysis
+│   ├── activation/         hidden-state and logit comparison
+│   ├── behavioral/         benchmark prompts, generation, response comparison
+│   ├── triggers/           trigger/canary dataset and evaluation
+│   ├── risk/               evidence extraction, scoring, classification
+│   ├── explainability/     component explanations and evidence analysis
+│   ├── reporting/          consolidated JSON report and HTML renderer
+│   ├── localization/       supplementary layer localization and mitigation experiments
+│   └── cli.py              ingestion command line (also used as stage 1 of the pipeline)
+├── frontend/               React + Vite web app
+│   └── src/
+│       ├── pages/          Overview, New Audit, Model Inspection, Static/Activation/
+│       │                   Behavioral/Trigger Analysis, Reports
+│       ├── context/, hooks/    which audit is selected and loading its reports
+│       ├── services/api.js     calls to the backend
+│       └── utils/          pure helpers, each with a *.test.js file
+├── tests/                  pytest suite (fixtures/ holds tiny safetensors files)
+├── models/                 your model folders (not in git)
+├── reports/                older single-run reports; per-audit output goes to reports/audit_runs/<audit id>/
+├── docs/                   API reference, beginner guide, architecture
+├── run_*.py, create_*.py, validate_*.py, verify_*.py
+│                           research scripts that run one stage or build test candidates
+│                           with fixed paths under models/ and reports/
+├── requirements.txt
+└── pyproject.toml
+```
 
 ## Requirements
 
-- Python 3.11 recommended.
-- Windows, macOS, or Linux.
-- For this milestone, CPU and ordinary RAM are sufficient.
-- Do not start with a 7B/8B model on a laptop. Begin with tiny local test fixtures, then small Hugging Face models.
+- **Python 3.11 or newer** (`pyproject.toml` sets `requires-python = ">=3.11"`).
+- **Node.js 20.19+ or 22.12+** for the frontend (required by Vite 8).
+- CPU only. Every model stage loads models on the CPU in float32; no GPU is used. The executor limits PyTorch to 2 threads.
+- Disk: a Qwen2.5-0.5B model folder is about 1 GB (`model.safetensors` is 988 MB), so a base and one candidate need about 2 GB. Each audit's reports take well under 1 MB.
+- Time: a full audit of two 0.5B models took about 12 minutes on the development machine.
 
-## Setup (Windows PowerShell)
+### Python packages
+
+`requirements.txt` installs everything the backend and tests need:
+
+| Package | Why |
+|---|---|
+| `torch>=2.2,<3.0` | runs the models for activation, behavioral and trigger analysis |
+| `transformers>=4.56,<6.0` | loads models and tokenizers. 4.56 or newer is needed because the code passes `dtype=` when loading models |
+| `safetensors`, `numpy` | reading and comparing weights |
+| `huggingface_hub` | optional downloads of models from Hugging Face |
+| `fastapi`, `uvicorn`, `pydantic` | the API server |
+| `PyYAML` | listed project dependency |
+| `pytest`, `httpx2` | tests (`httpx2` is used by FastAPI's test client) |
+
+Torch is a large download. If `pip install` picks a GPU build you do not need, install the CPU build first from https://pytorch.org/get-started/locally/ and then run `pip install -r requirements.txt`.
+
+## Model folders
+
+Each checkpoint is a folder with **exactly one** `.safetensors` file. Sharded models (several safetensors files) are rejected, and so are folders that contain pickle weight files.
+
+The model stages load models and tokenizers with `local_files_only=True`, so the folders must be complete:
+
+```
+models/
+├── base/
+│   ├── config.json
+│   ├── generation_config.json
+│   ├── model.safetensors
+│   ├── tokenizer.json
+│   ├── tokenizer_config.json
+│   ├── vocab.json
+│   └── merges.txt
+└── stage6_controlled_candidate/
+    ├── config.json
+    ├── model.safetensors
+    └── ... same tokenizer files
+```
+
+The tokenizer is always read from the **base** folder. The candidate folder needs at least `config.json` and `model.safetensors`.
+
+To get the base model used during development (Qwen/Qwen2.5-0.5B), run this from the project folder once your environment is set up:
+
+```powershell
+python download_base.py
+```
+
+It downloads only safetensors weights, configs and tokenizer files into `models/base`. `python create_controlled_candidate.py` then builds a test candidate with two modified tensors (layers 3 and 17) in `models/stage6_controlled_candidate`.
+
+## Setup
+
+All commands are run from the `modelaudit` project folder. Examples are for Windows PowerShell.
+
+### Backend
 
 ```powershell
 py -3.11 -m venv .venv
@@ -32,39 +123,85 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-If PowerShell blocks activation, run:
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
+If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` and activate again.
 
-## Run
+On macOS or Linux use `python3.11 -m venv .venv` and `source .venv/bin/activate`.
 
-Audit two already-downloaded model directories:
+### Frontend
 
 ```powershell
-python -m modelaudit.cli audit --base .\models\base --candidate .\models\candidate --output .\reports\first_audit.json
+cd frontend
+npm install
 ```
 
-Or fetch both from Hugging Face first:
+The frontend reads the backend address from `VITE_API_BASE_URL` and falls back to `http://127.0.0.1:8000`. To set it explicitly, create `frontend/.env` (it is ignored by git):
+
+```
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+## Running
+
+Start the backend and the frontend in two terminals.
+
+**Terminal 1, backend** (project folder, virtual environment active):
 
 ```powershell
-python -m modelaudit.cli audit --base Qwen/Qwen2.5-0.5B --candidate YOUR_ORG/YOUR_FINETUNE --output .\reports\first_audit.json --download
+uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-The `--download` option downloads only files matching the safetensors/config/tokenizer allowlist. Some repositories may require authentication or gated access.
+Run it from the project folder: relative model paths such as `models/base` are resolved from where the server was started, and the reports are written to `reports/audit_runs/`. The interactive API docs are at http://127.0.0.1:8000/docs. Avoid `--reload` while an audit runs, because a reload restarts the server and interrupts the audit.
 
-## Report interpretation
+**Terminal 2, frontend**:
 
-- `lineage.metadata_base_model`: the candidate model card's declared base model, if available. This is a claim, not proof.
-- `tensor_compatibility`: exact matching tensor names/shapes and mismatches.
-- `vocab_related_mismatches`: mismatches that may be explained by added tokens or vocabulary resizing. They still require review.
-- `sha256`: reproducibility hashes for the files inspected.
-- `pickle_files_found`: files that should be reviewed by a separate scanner. ModelAudit never loads them.
+```powershell
+cd frontend
+npm run dev
+```
+
+Open http://localhost:5173. The backend only accepts browser requests from `http://localhost:5173` and `http://127.0.0.1:5173` (CORS), so keep the Vite default port.
+
+Then follow [docs/running-an-audit.md](docs/running-an-audit.md).
+
+### Command line ingestion only
+
+`modelaudit/cli.py` runs just the integrity stage and writes one JSON file:
+
+```powershell
+python -m modelaudit.cli audit --base .\models\base --candidate .\models\stage6_controlled_candidate --output .\reports\ingestion_report.json
+```
+
+Add `--download` to pass Hugging Face repo ids instead of folders.
+
+## Tests
+
+**Backend** (project folder, virtual environment active):
+
+```powershell
+python -m pytest
+```
+
+Tests that need the real model stages call `pytest.importorskip("torch")` and are skipped when torch is not installed. Without torch, `tests/conftest.py` replaces the model stages with placeholders so the API, service and executor tests still run. The tests use the tiny checkpoints in `tests/fixtures/` and never load the real models.
+
+**Frontend**:
+
+```powershell
+cd frontend
+npm test
+npm run lint
+```
+
+`npm test` runs the helper tests in `src/utils/*.test.js` with Node's built-in test runner.
+
+## Documentation
+
+- [docs/running-an-audit.md](docs/running-an-audit.md): beginner guide from New Audit to reading the report
+- [docs/api.md](docs/api.md): every API route with examples
+- [docs/architecture.md](docs/architecture.md): pipeline stages, folders and data flow
 
 ## Safety and limitations
 
-- Never load untrusted pickle-based model files.
-- This milestone does not detect backdoors or establish model safety.
-- Matching tensor shapes do not prove model lineage.
-- The next milestones add streamed weight deltas, behavioral evaluation, activation comparisons, trigger testing, localization, scoring, and HTML reporting.
+- ModelAudit never loads pickle weight files.
+- Risk scores are heuristic and not calibrated probabilities. A low score does not establish that a model is safe.
+- The probe sets are small: 5 activation prompts, 8 behavioral prompts and 4 trigger cases.
+- Only one audit runs at a time.
